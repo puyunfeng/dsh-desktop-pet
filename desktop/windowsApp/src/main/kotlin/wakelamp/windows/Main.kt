@@ -47,7 +47,6 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.onPointerEvent
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -288,6 +287,7 @@ private fun TrafficLightWindow(
     val width = contentWidth + 10
     val height = contentHeight + 10
     val cornerDp = ((dot + 10) * 12f / 49f).dp
+    val trafficWindowState = rememberWindowState(size = DpSize(width.dp, height.dp))
     Window(
         onCloseRequest = {},
         visible = state.widgetVisible,
@@ -296,20 +296,26 @@ private fun TrafficLightWindow(
         resizable = false,
         alwaysOnTop = true,
         focusable = false,
-        state = rememberWindowState(size = DpSize(width.dp, height.dp)),
+        state = trafficWindowState,
         title = "DSH Wake Lamp Traffic Light",
     ) {
-        val density = LocalDensity.current
         LaunchedEffect(Unit) {
             window.background = java.awt.Color(0, 0, 0, 0)
             window.isAlwaysOnTop = true
             window.focusableWindowState = false
-            window.setLocation(position.x, position.y)
+            // In status-bar mode the placement effect owns the position; the
+            // saved floating position must not overwrite the top-centre anchor.
+            if (!state.statusBarPlacement) {
+                window.setLocation(position.x, position.y)
+                trafficWindowState.position = WindowPosition(position.x.dp, position.y.dp)
+            }
             WindowsOverlay.toolWindow(window)
         }
         LaunchedEffect(width, height, horizontal, state.statusBarPlacement) {
-            val targetWidth = with(density) { width.dp.roundToPx() }
-            val targetHeight = with(density) { height.dp.roundToPx() }
+            // AWT window bounds are logical user-space units; width/height are
+            // already in dp. Do not convert them with roundToPx() here.
+            val targetWidth = width
+            val targetHeight = height
             val old = window.bounds
             val work = GraphicsEnvironment.getLocalGraphicsEnvironment().maximumWindowBounds
             val margin = 24
@@ -325,9 +331,10 @@ private fun TrafficLightWindow(
             val targetY: Int
             when {
                 state.statusBarPlacement -> {
-                    // Windows taskbar sits at the bottom: center the queue above it.
+                    // "Status bar middle" is the top center on Windows (below the
+                    // taskbar when the taskbar is docked at the top).
                     targetX = work.x + (work.width - targetWidth) / 2
-                    targetY = work.y + work.height - targetHeight - 8
+                    targetY = work.y + 8
                 }
                 keepSavedPosition -> {
                     targetX = initialPosition.x.coerceIn(work.x, maxOf(work.x, work.x + work.width - targetWidth))
@@ -345,7 +352,11 @@ private fun TrafficLightWindow(
                 }
             }
             if (old.x != targetX || old.y != targetY || old.width != targetWidth || old.height != targetHeight) {
+                trafficWindowState.position = WindowPosition(targetX.dp, targetY.dp)
+                if (state.statusBarPlacement) delay(50)
                 window.setBounds(targetX, targetY, targetWidth, targetHeight)
+            } else if (state.statusBarPlacement) {
+                trafficWindowState.position = WindowPosition(targetX.dp, targetY.dp)
             }
         }
         LaunchedEffect(state.widgetVisible) {
@@ -376,6 +387,7 @@ private fun TrafficLightWindow(
                             val next = Point(window.x + drag.x.toInt(), window.y + drag.y.toInt())
                             position = next
                             window.setLocation(next.x, next.y)
+                            trafficWindowState.position = WindowPosition(next.x.dp, next.y.dp)
                         },
                         onDragEnd = {
                             if (!state.statusBarPlacement) onPositionChanged(position)

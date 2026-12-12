@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SOURCE="${1:-$ROOT/desktop/dist}"
-VERSION="${DSH_WAKELAMP_VERSION:-1.3.3}"
+VERSION="${DSH_WAKELAMP_VERSION:-1.3.4}"
 if [[ -n "${DSH_HOME:-}" ]]; then
   BASE="$DSH_HOME"
 else
