@@ -14,7 +14,7 @@ function loadFactory() {
 
 test('plugin detail action links to the admin console only for this bundle', async () => {
   const definition = await loadFactory()
-  assert.equal(definition.id, '@local/dsh-pet-bridge')
+  assert.equal(definition.id, '@local/dsh-wakelamp-bridge')
 
   const React = {
     createElement(type, props, ...children) {
@@ -44,10 +44,10 @@ test('plugin detail action links to the admin console only for this bundle', asy
   const component = registered[0].component
   const assigned = []
   globalThis.window.location.assign = url => assigned.push(url)
-  const element = component({ subject: { kind: 'bundle', pkg: { name: '@local/dsh-pet-bridge' } } })
+  const element = component({ subject: { kind: 'bundle', pkg: { name: '@local/dsh-wakelamp-bridge' } } })
   assert.equal(element.type, 'button')
   element.props.onClick({ preventDefault() {} })
-  assert.deepEqual(assigned, ['dsh-app://app/dsh-pet-bridge/admin'])
+  assert.deepEqual(assigned, ['dsh-app://app/dsh-wakelamp/admin'])
   assert.equal(component({ subject: { kind: 'bundle', pkg: { name: 'other' } } }), null)
   assert.equal(component({ subject: { kind: 'item', id: 'other' } }), null)
 })

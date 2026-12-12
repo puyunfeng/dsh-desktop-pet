@@ -5,21 +5,21 @@
     <key>CFBundleDevelopmentRegion</key>
     <string>zh_CN</string>
     <key>CFBundleExecutable</key>
-    <string>DSH Desktop Pet</string>
+    <string>DSH Wake Lamp</string>
     <key>CFBundleIdentifier</key>
-    <string>dev.dshpet.desktop</string>
+    <string>dev.dsh.wakelamp.desktop</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
-    <string>DSH Desktop Pet</string>
+    <string>DSH Wake Lamp</string>
     <key>CFBundleDisplayName</key>
-    <string>DSH Desktop Pet</string>
+    <string>DSH Wake Lamp</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>1.0.0</string>
+    <string>1.1.0</string>
     <key>CFBundleVersion</key>
-    <string>1</string>
+    <string>2</string>
     <key>LSMinimumSystemVersion</key>
     <string>14.0</string>
     <key>LSUIElement</key>

@@ -23,13 +23,13 @@ dependencies {
 
 compose.desktop {
     application {
-        mainClass = "pet.windows.MainKt"
+        mainClass = "wakelamp.windows.MainKt"
 
         nativeDistributions {
             targetFormats(TargetFormat.Msi)
-            packageName = "DSH Desktop Pet"
+            packageName = "DSH Wake Lamp"
             packageVersion = "1.0.0"
-            description = "DSH desktop companion overlays"
+            description = "Wake Lamp desktop overlays"
             vendor = "local"
         }
     }

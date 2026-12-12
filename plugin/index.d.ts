@@ -1,7 +1,7 @@
 export declare const name: string
 export declare const inject: string[]
 
-export interface DesktopPetConfig {
+export interface WakeLampConfig {
   port?: number
   completionHoldMs?: number
   bridgeFile?: string
@@ -27,7 +27,7 @@ export declare function apply(ctx: {
   on?: (name: string, listener: (...args: unknown[]) => unknown, options?: unknown) => unknown
   agents?: { list(): unknown[] }
   sessions?: { list(): unknown[] }
-}, config?: DesktopPetConfig): void
+}, config?: WakeLampConfig): void
 
 export declare class StateProjection {
   constructor(options?: Record<string, unknown>)

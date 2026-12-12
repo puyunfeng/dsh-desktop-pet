@@ -15,7 +15,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "dsh-desktop-pet"
+rootProject.name = "dsh-wakelamp"
 
 include(":shared")
 include(":windowsApp")

@@ -3,13 +3,13 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SOURCE="${1:-$ROOT/desktop/dist}"
-VERSION="${DSH_PET_VERSION:-1.0.0}"
+VERSION="${DSH_WAKELAMP_VERSION:-1.1.0}"
 if [[ -n "${DSH_HOME:-}" ]]; then
   BASE="$DSH_HOME"
 else
   BASE="$HOME/.dsh"
 fi
-DEST="$BASE/dsh-pet/dist"
+DEST="$BASE/dsh-wakelamp/dist"
 
 if [[ ! -d "$SOURCE" ]]; then
   echo "No desktop artifacts at $SOURCE" >&2
@@ -18,7 +18,7 @@ if [[ ! -d "$SOURCE" ]]; then
 fi
 
 mkdir -p "$DEST/macos-arm64" "$DEST/windows-x64"
-chmod 700 "$BASE/dsh-pet" "$DEST" 2>/dev/null || true
+chmod 700 "$BASE/dsh-wakelamp" "$DEST" 2>/dev/null || true
 
 python3 - "$SOURCE" "$DEST" "$VERSION" <<'PY'
 import hashlib, json, os, shutil, sys
@@ -27,8 +27,8 @@ source, dest, version = sys.argv[1], sys.argv[2], sys.argv[3]
 platforms = {}
 for platform in ("macos-arm64", "windows-x64"):
     candidates = [
-        os.path.join(source, platform, "DSH Desktop Pet.tar.gz"),
-        os.path.join(source, platform, "DSH Desktop Pet.zip"),
+        os.path.join(source, platform, "DSH Wake Lamp.tar.gz"),
+        os.path.join(source, platform, "DSH Wake Lamp.zip"),
     ]
     artifact = next((path for path in candidates if os.path.isfile(path)), None)
     if artifact is None:

@@ -1,6 +1,6 @@
-# 桌宠状态桥
+# 唤醒灯状态桥
 
-这是一个只读的 DeepSeek Harness Host 插件，并带有一个轻量 client 半部提供配置入口。它把当前 DSH 会话的活动压缩成很小的状态，通过本机回环 HTTP 提供给独立的桌面桌宠程序，并在桌宠缺失时安装、启动它。
+这是一个只读的 DeepSeek Harness Host 插件，并带有一个轻量 client 半部提供配置入口。它把当前 DSH 会话的活动压缩成很小的状态，通过本机回环 HTTP 提供给独立的桌面唤醒灯程序，并在唤醒灯缺失时安装、启动它。
 
 ## 功能
 
@@ -13,21 +13,21 @@
 
 ## 使用
 
-1. 在插件目录执行 `node --test test/`，然后构建桌面程序并把产物发布到 `~/.dsh/dsh-pet/dist/`。
+1. 在插件目录执行 `node --test test/`，然后构建桌面程序并把产物发布到 `~/.dsh/dsh-wakelamp/dist/`。
 2. 通过 Plugin Manager 或 `dsh plugin add <目录>` 安装本插件。
-3. 插件加载后会启动 `127.0.0.1:47821` 的桥，并尝试安装/启动桌宠。
-4. 桌面程序读取 `~/.dsh/dsh-pet/bridge.json` 连接。
+3. 插件加载后会启动 `127.0.0.1:47821` 的桥，并尝试安装/启动唤醒灯。
+4. 桌面程序读取 `~/.dsh/dsh-wakelamp/bridge.json` 连接。
 
 ## 配置
 
-见 `cordis.patch.yml`。默认 `install.source=local`，从 `~/.dsh/dsh-pet/dist/manifest.json` 安装。开发时可用 `install.executable` 直接指定可执行文件/`.app`。
+见 `cordis.patch.yml`。默认 `install.source=local`，从 `~/.dsh/dsh-wakelamp/dist/manifest.json` 安装。开发时可用 `install.executable` 直接指定可执行文件/`.app`。
 
 远程模式：
 
 ```yaml
 install:
   source: remote
-  manifestUrl: https://example.com/dsh-pet/manifest.json
+  manifestUrl: https://example.com/dsh-wakelamp/manifest.json
 ```
 
 只接受 HTTPS；安装包必须提供 SHA-256。
@@ -38,7 +38,7 @@ install:
 
 ## Web 控制台
 
-插件的 Plugins 详情页提供一个“桌宠配置”按钮，打开 `/dsh-pet-bridge/admin`：
+插件的 Plugins 详情页提供一个“唤醒灯配置”按钮，打开 `/dsh-wakelamp/admin`：
 
 - 查看桥接、客户端、任务、安装/启动和测试模式；
 - 设置排列方向、自定义 10–160 px 统一尺寸、队列位置与显示模式、边框显隐、边框毛玻璃透明度、球内序号与头顶标题显隐、黄/红/绿呼吸式闪烁；

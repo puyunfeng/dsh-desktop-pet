@@ -55,7 +55,7 @@ test('registers a client, serves state and tracks commands', async () => {
     assert.deepEqual(hellos, ['c1'])
     assert.equal(server.hasConnectedClient(), true)
 
-    const state = await fetch(`${url}/v1/state`, { headers: auth({ 'X-DSH-Pet-Client': 'c1' }) })
+    const state = await fetch(`${url}/v1/state`, { headers: auth({ 'X-DSH-Wakelamp-Client': 'c1' }) })
     assert.equal(state.status, 200)
     const body = await state.json()
     assert.equal(body.runningCount, 1)
@@ -63,7 +63,7 @@ test('registers a client, serves state and tracks commands', async () => {
     assert.deepEqual(body.commands, [])
 
     server.enqueueCommand('reconnect')
-    const withCommand = await (await fetch(`${url}/v1/state`, { headers: auth({ 'X-DSH-Pet-Client': 'c1' }) })).json()
+    const withCommand = await (await fetch(`${url}/v1/state`, { headers: auth({ 'X-DSH-Wakelamp-Client': 'c1' }) })).json()
     assert.equal(withCommand.commands.length, 1)
     assert.equal(withCommand.commands[0].type, 'reconnect')
 
@@ -74,7 +74,7 @@ test('registers a client, serves state and tracks commands', async () => {
     })
     assert.equal(ack.status, 200)
     assert.equal((await ack.json()).acknowledged, true)
-    const afterAck = await (await fetch(`${url}/v1/state`, { headers: auth({ 'X-DSH-Pet-Client': 'c1' }) })).json()
+    const afterAck = await (await fetch(`${url}/v1/state`, { headers: auth({ 'X-DSH-Wakelamp-Client': 'c1' }) })).json()
     assert.deepEqual(afterAck.commands, [])
   } finally {
     await server.stop()
@@ -132,7 +132,7 @@ test('method and path errors are explicit', async () => {
 })
 
 test('discovery file is atomic and owned removal protects newer instances', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'dsh-pet-discovery-'))
+  const directory = await mkdtemp(join(tmpdir(), 'dsh-wakelamp-discovery-'))
   const file = join(directory, 'bridge.json')
   try {
     await writeBridgeFile(file, { port: 1234, token: 'one', pid: 1 })

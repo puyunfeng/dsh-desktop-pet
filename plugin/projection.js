@@ -1,6 +1,6 @@
 /**
  * Pure in-memory projection from DSH session/agent events to the small state
- * surface the desktop pet needs. Nothing here imports Cordis: the Host wiring
+ * surface the Wake Lamp needs. Nothing here imports Cordis: the Host wiring
  * lives in index.js, so this file can be tested without a running Harness.
  */
 

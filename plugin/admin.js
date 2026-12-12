@@ -1,6 +1,6 @@
 import { timingSafeEqual } from 'node:crypto'
 
-const DEFAULT_BASE = '/dsh-pet-bridge'
+const DEFAULT_BASE = '/dsh-wakelamp'
 const MAX_BODY = 16 * 1024
 
 function secureHeaders(res) {
@@ -48,7 +48,7 @@ async function readJson(req) {
 }
 
 function authorized(req, token) {
-  const header = req.headers['x-dsh-pet-admin']
+  const header = req.headers['x-dsh-wakelamp-admin']
   if (typeof header !== 'string') return false
   const actual = Buffer.from(header)
   const expected = Buffer.from(token)
@@ -61,7 +61,7 @@ function page(token) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DSH 桌宠控制台</title>
+<title>DSH 唤醒灯控制台</title>
 <style>
   :root { color-scheme: dark; --bg:#0b0f14; --card:#151a21; --card2:#1b222b; --text:#e8eef7; --muted:#9aa7b8; --line:#2a3543; --accent:#8ab4f8; --red:#ff6b6b; --yellow:#f2b705; --green:#67d47a; }
   * { box-sizing: border-box; }
@@ -101,8 +101,8 @@ function page(token) {
 </head>
 <body>
 <header>
-  <h1>DSH 桌宠控制台</h1>
-  <div class="sub">设置桌面圆灯，或注入测试状态确认颜色、布局与尺寸。此页面只在本机 DSH Web 服务中提供。</div>
+  <h1>DSH 唤醒灯控制台</h1>
+  <div class="sub">设置桌面唤醒灯，或注入测试状态确认颜色、布局与尺寸。此页面只在本机 DSH Web 服务中提供。</div>
   <button id="back" type="button">返回 DSH</button>
 </header>
 <main>
@@ -123,7 +123,7 @@ function page(token) {
   </section>
 
   <section class="card">
-    <h2>桌面设置（发送到桌面程序）</h2>
+    <h2>唤醒灯设置（发送到桌面程序）</h2>
     <div class="row" style="margin-bottom:10px">
       <span class="hint">排列</span>
       <button data-cmd="set-layout" data-value="horizontal">横向</button>
@@ -173,7 +173,7 @@ function page(token) {
   </section>
 
   <section class="card">
-    <h2>测试桌面端</h2>
+    <h2>测试唤醒灯</h2>
     <div class="row" style="margin-bottom:8px">
       <button data-test="idle">空闲</button>
       <button data-test="running1">运行 1</button>
@@ -190,13 +190,13 @@ function page(token) {
 </main>
 <script>
 const TOKEN = ${JSON.stringify(token)};
-const API = '/dsh-pet-bridge/api';
+const API = '/dsh-wakelamp/api';
 const errorEl = document.getElementById('error');
 const colors = { attention: 'var(--red)', running: 'var(--yellow)', completed: 'var(--green)' };
 const labels = { attention: '需要介入', running: '执行中', completed: '完成' };
 
 async function api(path, options) {
-  const headers = Object.assign({ 'X-DSH-Pet-Admin': TOKEN }, (options && options.headers) || {});
+  const headers = Object.assign({ 'X-DSH-Wakelamp-Admin': TOKEN }, (options && options.headers) || {});
   if (options && options.body) headers['Content-Type'] = 'application/json';
   const response = await fetch(API + path, Object.assign({}, options, { headers }));
   if (!response.ok) {
@@ -455,7 +455,7 @@ export function registerAdminRoutes({
       }
       sendJson(res, 200, { test: testState.info() })
     } catch (error) {
-      logger.warn?.('Desktop-pet admin test failed', error)
+      logger.warn?.('Wake Lamp admin test failed', error)
       sendJson(res, 400, { error: error.message || 'invalid-test' })
     }
   })
@@ -509,7 +509,7 @@ export function registerAdminRoutes({
       const id = server.enqueueCommand(type, payload)
       sendJson(res, 200, { queued: true, id })
     } catch (error) {
-      logger.warn?.('Desktop-pet admin command failed', error)
+      logger.warn?.('Wake Lamp admin command failed', error)
       sendJson(res, 400, { error: error.message || 'invalid-command' })
     }
   })

@@ -8,13 +8,13 @@ import { Installer } from './desktop/install.js'
 import { DesktopManager } from './desktop/manager.js'
 import { refreshBridgeFileIfOwned, removeBridgeFileIfOwned, writeBridgeFile } from './paths.js'
 
-export const name = 'dsh-pet-bridge'
+export const name = 'dsh-wakelamp-bridge'
 export const inject = ['agents', 'sessions']
 
 function fallbackLogger() {
   return {
-    info: (...args) => console.info('[dsh-pet-bridge]', ...args),
-    warn: (...args) => console.warn('[dsh-pet-bridge]', ...args),
+    info: (...args) => console.info('[dsh-wakelamp-bridge]', ...args),
+    warn: (...args) => console.warn('[dsh-wakelamp-bridge]', ...args),
     debug: () => {},
   }
 }
@@ -57,7 +57,7 @@ export function apply(ctx, rawConfig) {
     logger,
     onStatus: status => {
       if (status.state === 'failed' || status.state === 'missing-source') {
-        logger.warn?.(`DSH desktop pet installation: ${status.detail}`, status.hint ? { hint: status.hint } : undefined)
+        logger.warn?.(`DSH Wake Lamp installation: ${status.detail}`, status.hint ? { hint: status.hint } : undefined)
       }
     },
   })
@@ -166,14 +166,14 @@ export function apply(ctx, rawConfig) {
   ctx.inject(['webServer'], webCtx => {
     webCtx.effect(() => registerAdminRoutes({
       webServer: webCtx.webServer,
-      basePath: '/dsh-pet-bridge',
+      basePath: '/dsh-wakelamp',
       token: adminToken,
       getState: getStateSnapshot,
       getHealth: adminHealth,
       server,
       testState,
       logger,
-    }), 'dsh-pet-bridge.admin')
+    }), 'dsh-wakelamp.admin')
   })
 
   const bootstrap = () => {
@@ -181,7 +181,7 @@ export function apply(ctx, rawConfig) {
     try {
       agents = ctx.agents.list()
     } catch (error) {
-      logger.warn?.('Failed to list live agents for desktop-pet bootstrap', error)
+      logger.warn?.('Failed to list live agents for wake-lamp bootstrap', error)
     }
     const agentBySession = new Map()
     for (const agent of agents) {
@@ -194,7 +194,7 @@ export function apply(ctx, rawConfig) {
     try {
       sessions = ctx.sessions.list()
     } catch (error) {
-      logger.warn?.('Failed to list live sessions for desktop-pet bootstrap', error)
+      logger.warn?.('Failed to list live sessions for wake-lamp bootstrap', error)
     }
     for (const session of sessions) {
       const sessionId = String(session.id)
@@ -210,7 +210,7 @@ export function apply(ctx, rawConfig) {
   try {
     bootstrap()
   } catch (error) {
-    logger.warn?.('Desktop-pet bootstrap failed', error)
+    logger.warn?.('Wake Lamp bootstrap failed', error)
   }
   bootstrapped = true
 
@@ -230,13 +230,13 @@ export function apply(ctx, rawConfig) {
         await writeBridgeFile(config.bridgeFile, advertised)
         heartbeat = setInterval(() => {
           void refreshBridgeFileIfOwned(config.bridgeFile, advertised).catch(error => {
-            logger.warn?.('Failed to refresh the desktop-pet discovery file', error)
+            logger.warn?.('Failed to refresh the wake-lamp discovery file', error)
           })
         }, 10_000)
         heartbeat.unref?.()
         void manager.ensureRunning('startup')
       } catch (error) {
-        logger.warn?.('Failed to start the desktop-pet bridge server', error)
+        logger.warn?.('Failed to start the wake-lamp bridge server', error)
       }
     })()
 
@@ -251,7 +251,7 @@ export function apply(ctx, rawConfig) {
         }
       })()
     }
-  }, 'dsh-pet-bridge.lifecycle')
+  }, 'dsh-wakelamp.lifecycle')
 }
 
 export { StateProjection } from './projection.js'

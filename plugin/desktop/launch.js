@@ -24,7 +24,7 @@ export async function launchDesktop(entryPath, { platform = process.platform, lo
   const spec = launchCommand(entryPath, platform)
   const child = spawn(spec.command, spec.args, spec.options)
   child.once('error', error => {
-    logger.warn?.(`Failed to launch the desktop pet at ${entryPath}`, error)
+    logger.warn?.(`Failed to launch the Wake Lamp at ${entryPath}`, error)
   })
   child.unref()
   return child.pid

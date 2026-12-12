@@ -52,7 +52,7 @@ export class DesktopManager {
     this.attempts = this.attempts.filter(at => now - at < ONE_HOUR_MS)
     if (this.attempts.length >= this.config.launch.maxAttemptsPerHour) {
       this.logger.warn?.(
-        `DSH desktop pet launch suppressed: ${this.attempts.length} attempts in the last hour`,
+        `DSH Wake Lamp launch suppressed: ${this.attempts.length} attempts in the last hour`,
       )
       return Promise.resolve()
     }
@@ -74,10 +74,10 @@ export class DesktopManager {
       this.attempts.push(this.lastLaunchAt)
       this.userClosed = false
       this.lastError = undefined
-      this.logger.info?.(`DSH desktop pet launched (${reason}) from ${installed.entryPath}`)
+      this.logger.info?.(`DSH Wake Lamp launched (${reason}) from ${installed.entryPath}`)
     } catch (error) {
       this.lastError = error instanceof Error ? error.message : String(error)
-      this.logger.warn?.(`Failed to start the DSH desktop pet (${reason})`, error)
+      this.logger.warn?.(`Failed to start the DSH Wake Lamp (${reason})`, error)
     }
   }
 

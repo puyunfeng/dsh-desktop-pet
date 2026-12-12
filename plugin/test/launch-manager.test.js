@@ -15,7 +15,7 @@ function makeConfig(overrides = {}) {
   }
 }
 
-function makeInstaller(result = { entryPath: '/tmp/DSH Desktop Pet.app' }, error = undefined) {
+function makeInstaller(result = { entryPath: '/tmp/DSH Wake Lamp.app' }, error = undefined) {
   return {
     calls: 0,
     async ensureInstalled() {
@@ -43,13 +43,13 @@ function makeManager({ config = makeConfig(), installer = makeInstaller(), hasCl
 }
 
 test('builds detached launch commands per platform', () => {
-  const mac = launchCommand('/Applications/DSH Desktop Pet.app', 'darwin')
+  const mac = launchCommand('/Applications/DSH Wake Lamp.app', 'darwin')
   assert.equal(mac.command, 'open')
-  assert.deepEqual(mac.args, ['-a', '/Applications/DSH Desktop Pet.app'])
+  assert.deepEqual(mac.args, ['-a', '/Applications/DSH Wake Lamp.app'])
   assert.equal(mac.options.detached, true)
 
-  const win = launchCommand('C:\\DSH\\DSH Desktop Pet.exe', 'win32')
-  assert.equal(win.command, 'C:\\DSH\\DSH Desktop Pet.exe')
+  const win = launchCommand('C:\\DSH\\DSH Wake Lamp.exe', 'win32')
+  assert.equal(win.command, 'C:\\DSH\\DSH Wake Lamp.exe')
   assert.deepEqual(win.args, [])
   assert.equal(win.options.detached, true)
   assert.equal(win.options.windowsHide, false)

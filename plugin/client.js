@@ -1,5 +1,5 @@
 window.__ModuleLoader__.load({
-  id: '@local/dsh-pet-bridge',
+  id: '@local/dsh-wakelamp-bridge',
   factory(require) {
     const React = require('react')
     const h = React.createElement
@@ -24,7 +24,7 @@ window.__ModuleLoader__.load({
     function openAdmin(event) {
       if (event && typeof event.preventDefault === 'function') event.preventDefault()
       const href = (window.location && window.location.href) || 'http://127.0.0.1/'
-      const url = new URL('/dsh-pet-bridge/admin', href).toString()
+      const url = new URL('/dsh-wakelamp/admin', href).toString()
       // Navigate in the current renderer: dsh-app://app/... is forwarded to the
       // Host, while a browser HTTP origin keeps the same relative path.
       window.location.assign(url)
@@ -33,16 +33,16 @@ window.__ModuleLoader__.load({
     function ConfigAction(props) {
       const subject = props && props.subject
       const pkg = subject && subject.pkg
-      if (!pkg || pkg.name !== '@local/dsh-pet-bridge') return null
+      if (!pkg || pkg.name !== '@local/dsh-wakelamp-bridge') return null
       return h(
         'button',
         {
           type: 'button',
           onClick: openAdmin,
           style: buttonStyle,
-          title: '打开桌宠 Web 控制台',
+          title: '打开唤醒灯 Web 控制台',
         },
-        '桌宠配置',
+        '唤醒灯配置',
       )
     }
 
@@ -51,7 +51,7 @@ window.__ModuleLoader__.load({
       apply(ctx) {
         ctx.slots.inject('plugins.detail.actions', () => ctx.slots.register({
           name: 'plugins.detail.actions',
-          id: 'dsh-pet-admin',
+          id: 'dsh-wakelamp-admin',
           order: 10,
         }, ConfigAction))
       },

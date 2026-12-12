@@ -19,15 +19,15 @@ export function dshHome(env = process.env) {
 }
 
 export function defaultBridgeFile(env = process.env) {
-  return join(dshHome(env), 'dsh-pet', 'bridge.json')
+  return join(dshHome(env), 'dsh-wakelamp', 'bridge.json')
 }
 
 export function defaultManagedRoot(env = process.env) {
-  return join(dshHome(env), 'dsh-pet', 'app')
+  return join(dshHome(env), 'dsh-wakelamp', 'app')
 }
 
 export function defaultLocalRoot(env = process.env) {
-  return join(dshHome(env), 'dsh-pet', 'dist')
+  return join(dshHome(env), 'dsh-wakelamp', 'dist')
 }
 
 export function platformKey(platform = process.platform, arch = process.arch) {

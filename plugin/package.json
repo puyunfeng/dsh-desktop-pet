@@ -1,9 +1,9 @@
 {
-  "name": "@local/dsh-pet-bridge",
-  "version": "0.1.0",
+  "name": "@local/dsh-wakelamp-bridge",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "Publishes DeepSeek Harness session activity to a local desktop pet and can install and launch it.",
+  "description": "Publishes DeepSeek Harness session activity to a local Wake Lamp and can install and launch it.",
   "license": "MIT",
   "engines": {
     "node": ">=24.0.0"

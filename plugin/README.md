@@ -1,6 +1,6 @@
-# dsh-pet-bridge
+# dsh-wakelamp-bridge
 
-DeepSeek Harness Host 插件（附带轻量 client 半部提供配置入口）：把会话活动压缩成本机状态，供独立桌面桌宠轮询；可在桌宠缺失时安装并启动它。
+DeepSeek Harness Host 插件（附带轻量 client 半部提供配置入口）：把会话活动压缩成本机状态，供独立桌面唤醒灯程序轮询；可在唤醒灯缺失时安装并启动它。
 
 ## 功能
 
@@ -9,7 +9,7 @@ DeepSeek Harness Host 插件（附带轻量 client 半部提供配置入口）�
 - 最近一次成功完成（默认 10s 绿灯窗口）；
 - 双向通道：桌面程序 `hello` / 状态轮询（兼心跳）/ `goodbye` / 命令确认；插件返回状态与 `reconnect` 命令；
 - 安装与启动：
-  - 默认从 `~/.dsh/dsh-pet/dist/manifest.json` 安装本地构建产物；
+  - 默认从 `~/.dsh/dsh-wakelamp/dist/manifest.json` 安装本地构建产物；
   - 可选 HTTPS manifest + SHA-256 远程下载（默认关闭）；
   - 启动后若用户主动退出，空闲期不重开，下一次 attention 再启动一次；
 - 只读 DSH 事件，不修改 Session 日志。
@@ -22,7 +22,7 @@ DeepSeek Harness Host 插件（附带轻量 client 半部提供配置入口）�
 dsh plugin add /absolute/path/to/plugin
 ```
 
-插件加载后会启动 `127.0.0.1` 桥并写 `~/.dsh/dsh-pet/bridge.json`。
+插件加载后会启动 `127.0.0.1` 桥并写 `~/.dsh/dsh-wakelamp/bridge.json`。
 
 ## 配置
 
@@ -50,11 +50,12 @@ node --test test/*.test.js
 - `server.test.js`：鉴权、hello/state/goodbye/ack、health、发现文件；
 - `install.test.js`：本地/远程安装、SHA-256、安全 tar、原子安装；
 - `launch-manager.test.js`：启动冷却、单实例协调、用户退出后抑制与再次介入拉起；
+- `config.test.js`：新命名空间下的默认路径；
 - `test-state.test.js` / `client.test.js`：测试场景快照与详情页配置按钮。
 
 ## Web 控制台
 
-插件详情页提供“桌宠配置”按钮，打开 `/dsh-pet-bridge/admin`（由 DSH Web 服务提供）：
+插件详情页提供“唤醒灯配置”按钮，打开 `/dsh-wakelamp/admin`（由 DSH Web 服务提供）：
 
 - 查看桥接/客户端/任务/安装/启动状态；
 - 设置横向/竖直排列、自定义 10–160 px 统一尺寸、队列位置（悬浮/状态栏中间）、队列显示（一直/仅介入时/隐藏）、边框开关、边框毛玻璃透明度、球内序号与头顶标题显隐、黄/红/绿呼吸式闪烁；
@@ -67,7 +68,7 @@ node --test test/*.test.js
 ## 独立 UI mock
 
 ```sh
-node tools/mock-bridge.js --port 47999 --bridge-file /tmp/dsh-pet-mock/bridge.json
+node tools/mock-bridge.js --port 47999 --bridge-file /tmp/dsh-wakelamp-mock/bridge.json
 ```
 
 ## 隐私

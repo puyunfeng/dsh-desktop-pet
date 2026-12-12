@@ -14,7 +14,7 @@ kotlin {
     }
     macosArm64 {
         binaries.framework {
-            baseName = "DesktopPetShared"
+            baseName = "WakeLampShared"
             isStatic = false
         }
     }

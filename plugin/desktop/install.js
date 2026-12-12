@@ -70,7 +70,7 @@ async function findEntry(root, platform) {
   }
   if (candidates.length === 0) return undefined
   if (platform !== 'darwin') {
-    const preferred = candidates.find(candidate => /pet|dsh/i.test(candidate))
+    const preferred = candidates.find(candidate => /wake.?lamp|dsh/i.test(candidate))
     return preferred ?? candidates[0]
   }
   return candidates[0]

@@ -2,21 +2,21 @@
 import PackageDescription
 
 let package = Package(
-    name: "DesktopPet",
+    name: "WakeLamp",
     platforms: [.macOS(.v14)],
     products: [
-        .executable(name: "DesktopPet", targets: ["DesktopPet"]),
+        .executable(name: "WakeLamp", targets: ["WakeLamp"]),
     ],
     dependencies: [
         .package(url: "https://github.com/rickclephas/KMP-ObservableViewModel.git", exact: "1.1.0"),
     ],
     targets: [
         .executableTarget(
-            name: "DesktopPet",
+            name: "WakeLamp",
             dependencies: [
                 .product(name: "KMPObservableViewModelSwiftUI", package: "KMP-ObservableViewModel"),
             ],
-            path: "Sources/DesktopPet"
+            path: "Sources/WakeLamp"
         ),
     ]
 )

@@ -7,13 +7,15 @@
 
 协议只暴露任务 ID、session title（回退 cwd 目录名）、运行/介入/完成状态和完成剩余时间；不包含提示词、模型输出、工具参数或工具结果。
 
+> 本版本的发现文件、请求头和管理路由使用 `dsh-wakelamp` 命名空间；协议载荷仍为 v1。旧命名空间的客户端不保证兼容。
+
 ## 1. 发现文件
 
 路径解析顺序（插件与桌面程序一致）：
 
-1. `DSH_PET_BRIDGE_FILE` 环境变量（绝对路径）
-2. `$DSH_HOME/dsh-pet/bridge.json`
-3. `~/.dsh/dsh-pet/bridge.json`
+1. `DSH_WAKELAMP_BRIDGE_FILE` 环境变量（绝对路径）
+2. `$DSH_HOME/dsh-wakelamp/bridge.json`
+3. `~/.dsh/dsh-wakelamp/bridge.json`
 
 内容：
 
@@ -53,7 +55,7 @@
 ```json
 {
   "protocol": 1,
-  "clientId": "dsh-pet-4cb78bb6",
+  "clientId": "dsh-wakelamp-4cb78bb6",
   "appVersion": "1.0.0",
   "platform": "macos"
 }
@@ -75,7 +77,7 @@
 桌面程序每 500ms 轮询，同时作为心跳。建议带：
 
 ```text
-X-DSH-Pet-Client: <clientId>
+X-DSH-Wakelamp-Client: <clientId>
 ```
 
 响应：
@@ -130,7 +132,7 @@ X-DSH-Pet-Client: <clientId>
 桌面程序退出前 best effort 发送：
 
 ```json
-{ "clientId": "dsh-pet-4cb78bb6", "reason": "quit" }
+{ "clientId": "dsh-wakelamp-4cb78bb6", "reason": "quit" }
 ```
 
 响应 204。插件标记 `userClosed`，本次 DSH 运行期间不再主动拉起；下一次 attention 从 0 变为 >0 时允许拉起一次。
@@ -138,7 +140,7 @@ X-DSH-Pet-Client: <clientId>
 ### 3.4 `POST /v1/commands/ack`
 
 ```json
-{ "clientId": "dsh-pet-4cb78bb6", "commandId": "uuid" }
+{ "clientId": "dsh-wakelamp-4cb78bb6", "commandId": "uuid" }
 ```
 
 响应 `{ "acknowledged": true }`。
@@ -168,7 +170,7 @@ X-DSH-Pet-Client: <clientId>
   "version": "1.0.0",
   "platforms": {
     "macos-arm64": {
-      "path": "macos-arm64/DSH Desktop Pet.tar.gz",
+      "path": "macos-arm64/DSH Wake Lamp.tar.gz",
       "sha256": "64-hex",
       "kind": "tar.gz"
     },
@@ -183,7 +185,7 @@ X-DSH-Pet-Client: <clientId>
 
 - 本地模式：`path` 相对 `install.localRoot`；拒绝越界路径。
 - 远程模式：只接受 HTTPS（测试可对 localhost 放宽）；`url` 可相对 manifest URL；强制 SHA-256。
-- 安装到 `~/.dsh/dsh-pet/app/<version>`，通过 staging + 原子 rename；`current.json` 记录入口。
+- 安装到 `~/.dsh/dsh-wakelamp/app/<version>`，通过 staging + 原子 rename；`current.json` 记录入口。
 - 解压前检查 tar 条目，拒绝绝对路径和 `..`。
 - 支持 macOS `.app` 和 Windows `.exe` 递归查找。
 
@@ -217,12 +219,12 @@ X-DSH-Pet-Client: <clientId>
 
 | 方法/路径 | 作用 |
 |---|---|
-| `GET /dsh-pet-bridge/admin` | 控制台 HTML；内嵌每次进程生成的 admin token |
-| `GET /dsh-pet-bridge/api/status` | 当前快照、健康状态、测试模式、桥接端口 |
-| `POST /dsh-pet-bridge/api/test` | `{ "scenario": "idle\|running1\|running2\|attention\|completed\|mixed\|clear" }` |
-| `POST /dsh-pet-bridge/api/command` | 向桌面程序命令队列写入设置 |
+| `GET /dsh-wakelamp/admin` | 控制台 HTML；内嵌每次进程生成的 admin token |
+| `GET /dsh-wakelamp/api/status` | 当前快照、健康状态、测试模式、桥接端口 |
+| `POST /dsh-wakelamp/api/test` | `{ "scenario": "idle\|running1\|running2\|attention\|completed\|mixed\|clear" }` |
+| `POST /dsh-wakelamp/api/command` | 向桌面程序命令队列写入设置 |
 
-管理 API 需要请求头 `X-DSH-Pet-Admin: <token>`（页面从 HTML 中读取）。页面与 API 只在本机 DSH Web 服务中提供。
+管理 API 需要请求头 `X-DSH-Wakelamp-Admin: <token>`（页面从 HTML 中读取）。页面与 API 只在本机 DSH Web 服务中提供。
 
 命令类型：
 
@@ -243,4 +245,4 @@ X-DSH-Pet-Client: <clientId>
 
 命令进入 `GET /v1/state` 的 `commands` 数组；桌面程序应用后通过 `/v1/commands/ack` 确认。`set-size` 接受 10–160 的像素值并统一所有圆灯，也保留 `small/medium/large` 快捷值。`set-queue-visibility` 的 `always` 表示有任务就显示，`attention` 表示仅存在需要介入的任务时显示，`hidden` 表示始终隐藏；`cycle-queue-visibility` 按 一直→仅介入时→隐藏 循环。`set-queue-placement` 的 `status` 表示状态栏中间（macOS 菜单栏下方居中，Windows 任务栏上方居中），`floating` 表示可拖动悬浮；状态栏模式不可拖动。`set-index` 控制圆球内序号的显示与隐藏；`set-task-title` 控制头顶任务标题的显示与隐藏（默认关闭）；`set-glass-opacity` 接受 0–1 的边框内毛玻璃透明度，颜色跟随当前红/绿边框；`set-blink` 控制黄/红/绿三种状态的呼吸式闪烁；桌面程序每次轮询会把当前设置（含 `sizePx`）作为查询参数带回，控制台据此回显。测试状态只替换返回给桌面程序/控制台的快照，不写 Session，不改变真实任务；`clear` 立即恢复真实状态。
 
-插件的 Plugins 详情页通过 client 半部注册“桌宠配置”动作；新增 client 半部后需要重启 DSH 一次以加载客户端模块图。
+插件的 Plugins 详情页通过 client 半部注册“唤醒灯配置”动作；新增 client 半部后需要重启 DSH 一次以加载客户端模块图。

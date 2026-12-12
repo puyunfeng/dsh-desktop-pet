@@ -3,7 +3,7 @@
  * Standalone protocol mock for testing the desktop app without DSH and without
  * installing the plugin. It implements the documented v1 endpoints only.
  *
- *   node tools/mock-bridge.js --bridge-file /tmp/dsh-pet-mock/bridge.json
+ *   node tools/mock-bridge.js --bridge-file /tmp/dsh-wakelamp-mock/bridge.json
  *
  * The state timeline loops every 26 seconds:
  *   0–4s   running 1
@@ -27,7 +27,7 @@ function arg(name, fallback) {
 
 const port = Number(arg('port', '47999'))
 const token = arg('token', randomBytes(24).toString('base64url'))
-const bridgeFile = resolve(arg('bridge-file', `${homedir()}/.dsh/dsh-pet/bridge-mock.json`))
+const bridgeFile = resolve(arg('bridge-file', `${homedir()}/.dsh/dsh-wakelamp/bridge-mock.json`))
 const startedAt = Date.now()
 const clients = new Map()
 const commands = new Map()
@@ -125,7 +125,7 @@ const server = createServer(async (req, res) => {
       })
     }
     if (path === '/v1/state' && req.method === 'GET') {
-      const clientId = req.headers['x-dsh-pet-client']
+      const clientId = req.headers['x-dsh-wakelamp-client']
       if (typeof clientId === 'string' && clients.has(clientId)) {
         clients.get(clientId).lastSeen = Date.now()
       }
@@ -176,9 +176,9 @@ server.listen(port, '127.0.0.1', async () => {
     pid: process.pid,
     updatedAt: Date.now(),
   }, null, 2)}\n`, { mode: 0o600 })
-  console.log(`[dsh-pet-mock] http://127.0.0.1:${actualPort}`)
-  console.log(`[dsh-pet-mock] bridge file: ${bridgeFile}`)
-  console.log(`[dsh-pet-mock] token: ${token}`)
+  console.log(`[dsh-wakelamp-mock] http://127.0.0.1:${actualPort}`)
+  console.log(`[dsh-wakelamp-mock] bridge file: ${bridgeFile}`)
+  console.log(`[dsh-wakelamp-mock] token: ${token}`)
 })
 
 async function shutdown() {

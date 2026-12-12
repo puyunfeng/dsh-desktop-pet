@@ -148,7 +148,7 @@ export class BridgeServer {
         } else {
           res.destroy()
         }
-        this.logger.warn?.('DSH pet bridge request failed', error)
+        this.logger.warn?.('Wake Lamp bridge request failed', error)
       })
     })
     server.on('connection', socket => {
@@ -296,7 +296,7 @@ export class BridgeServer {
 
     if (path === '/v1/state') {
       if (req.method !== 'GET') return methodNotAllowed(res, 'GET')
-      const clientId = req.headers['x-dsh-pet-client']
+      const clientId = req.headers['x-dsh-wakelamp-client']
       this.privateTouch(clientId)
       const settings = settingsFromQuery(url)
       if (settings !== undefined && validClientId(clientId)) {

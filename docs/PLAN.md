@@ -1,4 +1,4 @@
-# DSH 桌宠：状态桥插件 + 自动安装/启动 + KMP 悬浮层
+# DSH 唤醒灯：状态桥插件 + 自动安装/启动 + KMP 悬浮层
 
 > 实现计划（已确认）  
 > 目标环境：DeepSeek Harness Desktop `0.2.2-rc.5`，macOS arm64 + Windows x64
@@ -52,13 +52,13 @@ DSH Host
                  │ 500ms 轮询 + 生命周期事件
         DesktopManager（安装/启动/客户端登记）
                  │
-                 ├─ local: ~/.dsh/dsh-pet/dist → ~/.dsh/dsh-pet/app/<version>
+                 ├─ local: ~/.dsh/dsh-wakelamp/dist → ~/.dsh/dsh-wakelamp/app/<version>
                  └─ remote(可选): manifest → HTTPS tar.gz → SHA-256 → 安装
                  │
                  ▼ spawn detached
-        KMP 桌面程序（macOS AppKit/SwiftUI / Windows Compose）
+        唤醒灯程序（macOS AppKit/SwiftUI / Windows Compose）
                  ▼
-           PetUiState → 悬浮窗
+           WakeLampUiState → 悬浮窗
 ```
 
 - 插件加载即检查/安装/启动；启动失败不阻塞 DSH，重试受冷却限制。
@@ -70,7 +70,7 @@ DSH Host
 
 ### 4.1 发现文件
 
-`~/.dsh/dsh-pet/bridge.json`（`DSH_HOME` 优先；桌面程序支持 `DSH_PET_BRIDGE_FILE` 覆盖）：
+`~/.dsh/dsh-wakelamp/bridge.json`（`DSH_HOME` 优先；桌面程序支持 `DSH_WAKELAMP_BRIDGE_FILE` 覆盖）：
 
 ```json
 {
@@ -93,7 +93,7 @@ DSH Host
 | 方法/路径 | 方向 | 作用 |
 |---|---|---|
 | `POST /v1/hello` | app → plugin | 客户端登记：`{protocol, clientId, appVersion, platform, pid}`；返回 `{protocol, serverTime, completionHoldMs, commands: []}` |
-| `GET /v1/state` | app → plugin | 拉取状态；带 `X-DSH-Pet-Client: <clientId>`，同时刷新心跳 |
+| `GET /v1/state` | app → plugin | 拉取状态；带 `X-DSH-Wakelamp-Client: <clientId>`，同时刷新心跳 |
 | `POST /v1/goodbye` | app → plugin | 用户退出前 best effort 通知；插件标记 `userClosed` |
 | `POST /v1/commands/ack` | app → plugin | `{clientId, commandId}` 确认执行 |
 | `GET /v1/health` | 诊断 | 插件 pid、安装状态、启动状态、在线客户端列表；不返回会话内容 |
@@ -128,7 +128,7 @@ DSH Host
 
 ```text
 plugin/
-  package.json            # @local/dsh-pet-bridge, type=module, dsh.bundle.patch
+  package.json            # @local/dsh-wakelamp-bridge, type=module, dsh.bundle.patch
   cordis.patch.yml
   index.js                # apply + 事件接线
   config.js               # 默认值/校验/~/展开
@@ -188,13 +188,13 @@ plugin/
 {
   "version": "1.0.0",
   "platforms": {
-    "macos-arm64": { "path": "macos-arm64/DSH Desktop Pet.tar.gz", "sha256": "…", "kind": "tar.gz" },
+    "macos-arm64": { "path": "macos-arm64/DSH Wake Lamp.tar.gz", "sha256": "…", "kind": "tar.gz" },
     "windows-x64": { "url": "https://…/windows-x64.tar.gz", "sha256": "…", "kind": "tar.gz" }
   }
 }
 ```
 
-- local 默认：读 `~/.dsh/dsh-pet/dist/manifest.json`，校验 SHA-256，解压到 staging，原子 rename 到 `~/.dsh/dsh-pet/app/<version>`。
+- local 默认：读 `~/.dsh/dsh-wakelamp/dist/manifest.json`，校验 SHA-256，解压到 staging，原子 rename 到 `~/.dsh/dsh-wakelamp/app/<version>`。
 - remote 可选：HTTPS manifest + tar.gz，校验 SHA-256、大小上限、重试；默认关闭。
 - 系统 `tar`，参数数组、不过 shell；解压前拒绝绝对路径/`..`。
 - macOS 安装后 best effort 清除 quarantine。
@@ -219,7 +219,7 @@ plugin/
 
 ## 6. Web 控制台
 
-插件详情页增加“桌宠配置”动作，打开 DSH Web 服务上的 `/dsh-pet-bridge/admin`：
+插件详情页增加“唤醒灯配置”动作，打开 DSH Web 服务上的 `/dsh-wakelamp/admin`：
 
 - 状态：桥接、客户端、任务、安装/启动、测试模式；
 - 设置：横/竖排列、自定义 10–160 px 尺寸、队列位置与显示模式、边框毛玻璃透明度、球内序号/头顶标题、黄/红/绿闪烁；通过 `/v1/state` 命令队列下发给桌面程序；
@@ -252,23 +252,23 @@ plugin/
 ### 6.2 shared 模块（无 UI）
 
 ```text
-commonMain/pet/
+commonMain/wakelamp/
   protocol/BridgeWire.kt
-  bridge/BridgeDiscovery.kt
-  bridge/PetBridge.kt
-  bridge/PlatformPaths.kt
-  state/PetUiState.kt           # PetUiState / TaskLamp / WidgetLayout / QueueVisibility / QueuePlacement
-  state/PetController.kt        # 逐任务映射、尺寸/队列/闪烁持久化
-  PetViewModel.kt
-  settings/PetPreferences.kt
+  bridge/FileBridgeDiscovery.kt
+  bridge/BridgeApi.kt
+  bridge/Platform.kt
+  state/WakeLampUiState.kt           # WakeLampUiState / TaskLamp / WidgetLayout / QueueVisibility / QueuePlacement
+  state/WakeLampController.kt        # 逐任务映射、尺寸/队列/闪烁持久化
+  WakeLampViewModel.kt
+  settings/WakeLampPreferences.kt
 commonTest/...
 jvmMain/...    # user.home、Preferences、Ktor CIO
 macosMain/...  # NSHomeDirectory/NSUserDefaults、Ktor Darwin
 ```
 
-- `PetController`：连接/轮询/hello/goodbye/ack；500ms 轮询；失败重发现；状态归约（红优先）。
-- `PetViewModel`：`ObservableViewModel.MutableStateFlow` + `@NativeCoroutinesState`；无参构造器；controller 跑在 `viewModelScope`。
-- 路径：`DSH_PET_BRIDGE_FILE` → `DSH_HOME/...` → `~/.dsh/...`。
+- `WakeLampController`：连接/轮询/hello/goodbye/ack；500ms 轮询；失败重发现；状态归约（红优先）。
+- `WakeLampViewModel`：`ObservableViewModel.MutableStateFlow` + `@NativeCoroutinesState`；无参构造器；controller 跑在 `viewModelScope`。
+- 路径：`DSH_WAKELAMP_BRIDGE_FILE` → `DSH_HOME/...` → `~/.dsh/...`。
 - 偏好：JVM `java.util.prefs`；macOS `NSUserDefaults`。
 - UI 规则：`showFrame && frameMode != None`；队列可见性由 `always`（有任务即显示）/ `attention`（有红任务才显示）/ `hidden` 三态决定；红优先。
 
@@ -288,7 +288,7 @@ macosMain/...  # NSHomeDirectory/NSUserDefaults、Ktor Darwin
 
 ### 6.5 独立测试
 
-`plugin/tools/mock-bridge.js`：独立发现文件、hello/state/goodbye/commands、循环状态时间线；桌面程序用 `DSH_PET_BRIDGE_FILE` 指向它。
+`plugin/tools/mock-bridge.js`：独立发现文件、hello/state/goodbye/commands、循环状态时间线；桌面程序用 `DSH_WAKELAMP_BRIDGE_FILE` 指向它。
 
 ## 7. 验收
 
@@ -314,7 +314,7 @@ macosMain/...  # NSHomeDirectory/NSUserDefaults、Ktor Darwin
 | 风险 | 缓解 |
 |---|---|
 | 自动启动骚扰/循环 | 仅加载一次 + 新介入拉起 + 冷却/次数上限 + 单实例 |
-| 安装路径在插件安装后不可见 | 发布脚本复制到 `~/.dsh/dsh-pet/dist` |
+| 安装路径在插件安装后不可见 | 发布脚本复制到 `~/.dsh/dsh-wakelamp/dist` |
 | 远程下载安全 | HTTPS + SHA-256 + 大小上限 + tar 校验 + staging + 默认关闭 |
 | DSH 事件差异 | 投影集中；tool+waterfall 双来源 + turn/end 兜底 |
 | KMP 版本矩阵 | 固定版本；先做最小 shared/SwiftUI spike |

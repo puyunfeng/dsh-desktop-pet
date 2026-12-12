@@ -12,19 +12,19 @@ import { safeTarEntries, sha256File } from '../manifest.js'
 const execFileAsync = promisify(execFile)
 
 async function makeMacArtifact(root) {
-  const app = join(root, 'DSH Desktop Pet.app')
+  const app = join(root, 'DSH Wake Lamp.app')
   const macos = join(app, 'Contents', 'MacOS')
   await mkdir(macos, { recursive: true })
-  const executable = join(macos, 'DSH Desktop Pet')
+  const executable = join(macos, 'DSH Wake Lamp')
   await writeFile(executable, '#!/bin/sh\nexit 0\n', { mode: 0o755 })
   await chmod(executable, 0o755)
   await writeFile(join(app, 'Contents', 'Info.plist'), '<plist/>')
 }
 
 async function makeWindowsArtifact(root) {
-  const directory = join(root, 'DSH Desktop Pet')
+  const directory = join(root, 'DSH Wake Lamp')
   await mkdir(directory, { recursive: true })
-  await writeFile(join(directory, 'DSH Desktop Pet.exe'), 'fake exe')
+  await writeFile(join(directory, 'DSH Wake Lamp.exe'), 'fake exe')
 }
 
 async function makeArchive(artifactRoot, archivePath) {
@@ -62,7 +62,7 @@ function installerConfig({ localRoot, managedRoot, platformKey = 'macos-arm64' }
 }
 
 test('installs a local macOS artifact atomically and reuses it', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'dsh-pet-install-'))
+  const directory = await mkdtemp(join(tmpdir(), 'dsh-wakelamp-install-'))
   const managedRoot = join(directory, 'managed')
   try {
     const source = await makeLocalSource(directory, 'macos-arm64', makeMacArtifact)
@@ -88,7 +88,7 @@ test('installs a local macOS artifact atomically and reuses it', async () => {
 })
 
 test('reports missing local artifacts without throwing a generic error', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'dsh-pet-missing-'))
+  const directory = await mkdtemp(join(tmpdir(), 'dsh-wakelamp-missing-'))
   try {
     const installer = new Installer({
       config: installerConfig({ localRoot: join(directory, 'dist'), managedRoot: join(directory, 'managed') }),
@@ -102,7 +102,7 @@ test('reports missing local artifacts without throwing a generic error', async (
 })
 
 test('rejects a checksum mismatch', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'dsh-pet-sha-'))
+  const directory = await mkdtemp(join(tmpdir(), 'dsh-wakelamp-sha-'))
   try {
     const source = await makeLocalSource(directory, 'macos-arm64', makeMacArtifact)
     const manifestPath = join(source.localRoot, 'manifest.json')
@@ -122,11 +122,11 @@ test('rejects a checksum mismatch', async () => {
 })
 
 test('finds a Windows exe and rejects unsafe archive entries', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'dsh-pet-win-'))
+  const directory = await mkdtemp(join(tmpdir(), 'dsh-wakelamp-win-'))
   try {
     await makeWindowsArtifact(directory)
     const entry = await findEntry(directory, 'win32')
-    assert.ok(entry?.endsWith('DSH Desktop Pet.exe'))
+    assert.ok(entry?.endsWith('DSH Wake Lamp.exe'))
     assert.throws(() => safeTarEntries(['../evil']), error => error.code === 'unsafe-archive')
     assert.throws(() => safeTarEntries(['/tmp/evil']), error => error.code === 'unsafe-archive')
     assert.deepEqual(safeTarEntries(['a/b.txt', 'a/']), ['a/b.txt', 'a/'])
@@ -136,7 +136,7 @@ test('finds a Windows exe and rejects unsafe archive entries', async () => {
 })
 
 test('downloads a remote artifact over loopback HTTP and verifies its checksum', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'dsh-pet-remote-'))
+  const directory = await mkdtemp(join(tmpdir(), 'dsh-wakelamp-remote-'))
   const managedRoot = join(directory, 'managed')
   let server
   try {
