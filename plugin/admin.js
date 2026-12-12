@@ -137,12 +137,17 @@ function page(token) {
     </div>
     <div class="hint" style="margin-bottom:10px">所有圆灯统一为同一像素直径（10–160 px），也可直接输入。</div>
     <div class="row" style="margin-bottom:10px">
+      <span class="hint">显示图层</span>
+      <label class="blink"><input type="checkbox" id="showFrame"> 边缘边框</label>
+      <label class="blink"><input type="checkbox" id="showQueue"> 悬浮队列</label>
+    </div>
+    <div class="hint" style="margin-bottom:10px">边框与悬浮队列是独立图层：可只显示其一，也可同时显示或全部关闭；设置会持久化。</div>
+    <div class="row" style="margin-bottom:10px">
       <span class="hint">队列显示</span>
       <button data-queue="always">一直显示</button>
       <button data-queue="attention">仅介入时</button>
-      <button data-queue="hidden">隐藏</button>
     </div>
-    <div class="hint" style="margin-bottom:10px">一直显示：有任务即显示；仅介入时：只有需要介入的任务时显示；隐藏：始终不显示。</div>
+    <div class="hint" style="margin-bottom:10px">一直显示：有任务即显示；仅介入时：只有需要介入的任务时显示。关闭上方“悬浮队列”则完全隐藏。</div>
     <div class="row" style="margin-bottom:10px">
       <span class="hint">队列位置</span>
       <button data-placement="floating">悬浮</button>
@@ -155,7 +160,6 @@ function page(token) {
     </div>
     <div class="hint" style="margin-bottom:10px">边框内部毛玻璃的颜色跟随红色/绿色边框，透明度 0–100%。</div>
     <div class="row" style="margin-bottom:10px">
-      <button data-cmd="toggle-frame">切换边框</button>
       <button data-cmd="reconnect">重连桌面程序</button>
     </div>
     <div class="row" style="margin-bottom:8px">
@@ -235,6 +239,12 @@ function render(data) {
   }
   if (typeof settings.showTitle === 'boolean') {
     document.querySelector('[data-show-title]').checked = settings.showTitle;
+  }
+  if (typeof settings.showFrame === 'boolean') {
+    document.getElementById('showFrame').checked = settings.showFrame;
+  }
+  if (typeof settings.queue === 'string') {
+    document.getElementById('showQueue').checked = settings.queue !== 'hidden';
   }
   if (typeof settings.glassOpacity === 'number' && document.activeElement !== glassRange) {
     const percent = Math.round(settings.glassOpacity * 100);
@@ -373,6 +383,26 @@ document.querySelector('[data-show-index]').addEventListener('change', async eve
   } catch (error) { errorEl.textContent = String(error.message || error); }
 });
 
+document.getElementById('showFrame').addEventListener('change', async event => {
+  try {
+    await api('/command', {
+      method: 'POST',
+      body: JSON.stringify({ type: 'set-visibility', showFrame: event.target.checked }),
+    });
+    await refresh();
+  } catch (error) { errorEl.textContent = String(error.message || error); }
+});
+
+document.getElementById('showQueue').addEventListener('change', async event => {
+  try {
+    await api('/command', {
+      method: 'POST',
+      body: JSON.stringify({ type: 'set-queue-visible', showQueue: event.target.checked }),
+    });
+    await refresh();
+  } catch (error) { errorEl.textContent = String(error.message || error); }
+});
+
 document.querySelectorAll('[data-blink]').forEach(input => {
   input.addEventListener('change', async () => {
     try {
@@ -482,6 +512,9 @@ export function registerAdminRoutes({
       } else if (type === 'set-visibility') {
         if (typeof body.showFrame === 'boolean') payload.showFrame = body.showFrame
         if (payload.showFrame === undefined) throw new Error('empty-visibility')
+      } else if (type === 'set-queue-visible') {
+        if (typeof body.showQueue !== 'boolean') throw new Error('invalid-show-queue')
+        payload.showQueue = body.showQueue
       } else if (type === 'set-glass-opacity') {
         const opacity = Number(body.value)
         if (!Number.isFinite(opacity) || opacity < 0 || opacity > 1) throw new Error('invalid-glass-opacity')

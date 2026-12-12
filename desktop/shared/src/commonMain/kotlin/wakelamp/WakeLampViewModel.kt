@@ -56,6 +56,15 @@ class WakeLampViewModel : ViewModel() {
         controller.cycleQueueVisibility()
     }
 
+    fun cycleQueueMode() {
+        controller.cycleQueueMode()
+    }
+
+    /** Independent queue layer switch; the border has its own [toggleFrame]. */
+    fun setQueueVisible(visible: Boolean) {
+        controller.setQueueVisible(visible)
+    }
+
     fun cycleQueuePlacement() {
         controller.cycleQueuePlacement()
     }

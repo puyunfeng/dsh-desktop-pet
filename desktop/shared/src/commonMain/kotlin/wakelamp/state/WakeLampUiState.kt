@@ -83,11 +83,15 @@ data class WakeLampUiState(
      * independently toggled layer.
      */
     val widgetVisible: Boolean
-        get() = when (queueVisibility) {
+        get() = queueVisible && when (queueVisibility) {
             QueueVisibility.Always -> tasks.isNotEmpty()
             QueueVisibility.AttentionOnly -> tasks.any { it.red }
             QueueVisibility.Hidden -> false
         }
+
+    /** The queue layer on its own. It is independent from the edge border. */
+    val queueVisible: Boolean
+        get() = queueVisibility != QueueVisibility.Hidden
 
     val queueVisibilityLabel: String
         get() = when (queueVisibility) {
@@ -95,6 +99,10 @@ data class WakeLampUiState(
             QueueVisibility.AttentionOnly -> "仅介入时"
             QueueVisibility.Hidden -> "隐藏"
         }
+
+    /** Mode label without the "hidden" state, used by the layer switch. */
+    val queueModeLabel: String
+        get() = if (queueVisibility == QueueVisibility.AttentionOnly) "仅介入时" else "一直显示"
 
     val statusBarPlacement: Boolean
         get() = queuePlacement == QueuePlacement.StatusBar

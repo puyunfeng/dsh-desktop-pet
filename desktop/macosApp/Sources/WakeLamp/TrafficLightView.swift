@@ -196,8 +196,11 @@ struct TrafficLightView: View {
         .contentShape(Rectangle())
         .background(WindowAccessor { window = $0 })
         .contextMenu {
-            Button("显示边框") { viewModel.toggleFrame() }
-            Button("队列显示：\(state.queueVisibilityLabel)（点击切换）") { viewModel.cycleQueueVisibility() }
+            Button((state.showFrame ? "✓ " : "") + "显示边框") { viewModel.toggleFrame() }
+            Button((state.queueVisible ? "✓ " : "") + "显示悬浮队列") {
+                viewModel.setQueueVisible(visible: !state.queueVisible)
+            }
+            Button("队列模式：\(state.queueModeLabel)（点击切换）") { viewModel.cycleQueueMode() }
             Button("队列位置：\(state.queuePlacementLabel)（点击切换）") { viewModel.cycleQueuePlacement() }
             Divider()
             Button(state.horizontal ? "改为竖直排列" : "改为横向排列") {

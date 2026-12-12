@@ -29,6 +29,14 @@ private class JvmWakeLampPreferences : WakeLampPreferences {
             else -> if (node.get("dsh.wakelamp.showBadge", "true") == "false") QueueVisibility.Hidden else QueueVisibility.Always
         }
     }
+    override fun loadLastVisibleQueueVisibility(): QueueVisibility {
+        return when (node.get("dsh.wakelamp.queueLastVisible", "")) {
+            "attention" -> QueueVisibility.AttentionOnly
+            "always" -> QueueVisibility.Always
+            else -> QueueVisibility.Always
+        }
+    }
+
     override fun loadShowIndex(): Boolean = node.getBoolean("dsh.wakelamp.showIndex", false)
     override fun loadShowTaskTitle(): Boolean = node.getBoolean("dsh.wakelamp.showTitle", false)
     override fun loadLayout(): WidgetLayout {
@@ -75,6 +83,13 @@ private class JvmWakeLampPreferences : WakeLampPreferences {
                 QueueVisibility.AttentionOnly -> "attention"
                 QueueVisibility.Hidden -> "hidden"
             },
+        )
+    }
+
+    override fun saveLastVisibleQueueVisibility(value: QueueVisibility) {
+        node.put(
+            "dsh.wakelamp.queueLastVisible",
+            if (value == QueueVisibility.AttentionOnly) "attention" else "always",
         )
     }
 

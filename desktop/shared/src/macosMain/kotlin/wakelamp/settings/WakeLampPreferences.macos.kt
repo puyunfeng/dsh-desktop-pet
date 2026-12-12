@@ -35,6 +35,14 @@ private class MacWakeLampPreferences : WakeLampPreferences {
             }
         }
     }
+    override fun loadLastVisibleQueueVisibility(): QueueVisibility {
+        return when (defaults.stringForKey("dsh.wakelamp.queueLastVisible")) {
+            "attention" -> QueueVisibility.AttentionOnly
+            "always" -> QueueVisibility.Always
+            else -> QueueVisibility.Always
+        }
+    }
+
     override fun loadShowIndex(): Boolean = readBoolean("dsh.wakelamp.showIndex", false)
     override fun loadShowTaskTitle(): Boolean = readBoolean("dsh.wakelamp.showTitle", false)
     override fun loadLayout(): WidgetLayout {
@@ -85,6 +93,13 @@ private class MacWakeLampPreferences : WakeLampPreferences {
                 QueueVisibility.Hidden -> "hidden"
             },
             forKey = "dsh.wakelamp.queueVisibility",
+        )
+    }
+
+    override fun saveLastVisibleQueueVisibility(value: QueueVisibility) {
+        defaults.setObject(
+            if (value == QueueVisibility.AttentionOnly) "attention" else "always",
+            forKey = "dsh.wakelamp.queueLastVisible",
         )
     }
 

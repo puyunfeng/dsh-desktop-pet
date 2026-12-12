@@ -91,8 +91,13 @@ fun main() {
                         checked = state.showFrame,
                         onCheckedChange = { viewModel.toggleFrame() },
                     )
-                    Item("队列显示：${state.queueVisibilityLabel}（点击切换）") {
-                        viewModel.cycleQueueVisibility()
+                    CheckboxItem(
+                        "显示悬浮队列",
+                        checked = state.queueVisible,
+                        onCheckedChange = { viewModel.setQueueVisible(it) },
+                    )
+                    Item("队列模式：${state.queueModeLabel}（点击切换）") {
+                        viewModel.cycleQueueMode()
                     }
                     Item("队列位置：${state.queuePlacementLabel}（点击切换）") {
                         viewModel.cycleQueuePlacement()
@@ -120,7 +125,8 @@ fun main() {
                 initialPosition = positions.load(),
                 onPositionChanged = positions::save,
                 onToggleFrame = viewModel::toggleFrame,
-                onCycleQueueVisibility = viewModel::cycleQueueVisibility,
+                onCycleQueueMode = viewModel::cycleQueueMode,
+                onSetQueueVisible = viewModel::setQueueVisible,
                 onCycleQueuePlacement = viewModel::cycleQueuePlacement,
                 onToggleLayout = viewModel::toggleLayout,
                 onCycleSize = viewModel::cycleSize,
@@ -238,7 +244,8 @@ private fun TrafficLightWindow(
     initialPosition: Point,
     onPositionChanged: (Point) -> Unit,
     onToggleFrame: () -> Unit,
-    onCycleQueueVisibility: () -> Unit,
+    onCycleQueueMode: () -> Unit,
+    onSetQueueVisible: (Boolean) -> Unit,
     onCycleQueuePlacement: () -> Unit,
     onToggleLayout: () -> Unit,
     onCycleSize: () -> Unit,
@@ -345,7 +352,8 @@ private fun TrafficLightWindow(
                                 window,
                                 state,
                                 onToggleFrame,
-                                onCycleQueueVisibility,
+                                onCycleQueueMode,
+                                onSetQueueVisible,
                                 onCycleQueuePlacement,
                                 onToggleLayout,
                                 onCycleSize,
@@ -537,7 +545,8 @@ private fun showTrafficLightMenu(
     window: java.awt.Window,
     state: WakeLampUiState,
     onToggleFrame: () -> Unit,
-    onCycleQueueVisibility: () -> Unit,
+    onCycleQueueMode: () -> Unit,
+    onSetQueueVisible: (Boolean) -> Unit,
     onCycleQueuePlacement: () -> Unit,
     onToggleLayout: () -> Unit,
     onCycleSize: () -> Unit,
@@ -548,8 +557,11 @@ private fun showTrafficLightMenu(
     menu.add(JCheckBoxMenuItem("显示边框", state.showFrame).apply {
         addActionListener { onToggleFrame() }
     })
-    menu.add(JMenuItem("队列显示：${state.queueVisibilityLabel}（点击切换）").apply {
-        addActionListener { onCycleQueueVisibility() }
+    menu.add(JCheckBoxMenuItem("显示悬浮队列", state.queueVisible).apply {
+        addActionListener { onSetQueueVisible(!state.queueVisible) }
+    })
+    menu.add(JMenuItem("队列模式：${state.queueModeLabel}（点击切换）").apply {
+        addActionListener { onCycleQueueMode() }
     })
     menu.add(JMenuItem("队列位置：${state.queuePlacementLabel}（点击切换）").apply {
         addActionListener { onCycleQueuePlacement() }

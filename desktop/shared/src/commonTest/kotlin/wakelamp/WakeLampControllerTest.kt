@@ -41,6 +41,7 @@ private class FakePreferences(
     var frame: Boolean = true,
     var glass: Float = 0.35f,
     var queueVisibility: QueueVisibility = QueueVisibility.Always,
+    var lastVisibleQueueVisibility: QueueVisibility = QueueVisibility.Always,
     var queuePlacement: QueuePlacement = QueuePlacement.Floating,
     var layout: WidgetLayout = WidgetLayout.Horizontal,
     var size: WidgetSize = WidgetSize.Medium,
@@ -54,6 +55,7 @@ private class FakePreferences(
     override fun loadShowFrame(): Boolean = frame
     override fun loadGlassOpacity(): Float = glass
     override fun loadQueueVisibility(): QueueVisibility = queueVisibility
+    override fun loadLastVisibleQueueVisibility(): QueueVisibility = lastVisibleQueueVisibility
     override fun loadQueuePlacement(): QueuePlacement = queuePlacement
     override fun loadShowIndex(): Boolean = showIndex
     override fun loadShowTaskTitle(): Boolean = showTaskTitle
@@ -66,6 +68,7 @@ private class FakePreferences(
     override fun saveShowFrame(value: Boolean) { frame = value }
     override fun saveGlassOpacity(value: Float) { glass = value }
     override fun saveQueueVisibility(value: QueueVisibility) { queueVisibility = value }
+    override fun saveLastVisibleQueueVisibility(value: QueueVisibility) { lastVisibleQueueVisibility = value }
     override fun saveQueuePlacement(value: QueuePlacement) { queuePlacement = value }
     override fun saveShowIndex(value: Boolean) { showIndex = value }
     override fun saveShowTaskTitle(value: Boolean) { showTaskTitle = value }
@@ -420,6 +423,66 @@ class WakeLampControllerTest {
         controller.cycleQueueVisibility()
         assertEquals(QueueVisibility.AttentionOnly, controller.state.value.queueVisibility)
         assertEquals(QueueVisibility.AttentionOnly, preferences.queueVisibility)
+        controller.stop()
+    }
+
+    @Test
+    fun borderAndQueueLayersToggleIndependently() = runTest {
+        val preferences = FakePreferences(
+            frame = true,
+            queueVisibility = QueueVisibility.AttentionOnly,
+            lastVisibleQueueVisibility = QueueVisibility.AttentionOnly,
+        )
+        val controller = controller(backgroundScope, FakeDiscovery(null), FakeBridge(), preferences)
+        controller.start()
+        runCurrent()
+
+        // Queue off, border stays on.
+        controller.setQueueVisible(false)
+        assertEquals(QueueVisibility.Hidden, controller.state.value.queueVisibility)
+        assertEquals(false, controller.state.value.queueVisible)
+        assertEquals(true, controller.state.value.showFrame)
+
+        // Border off too: both layers are now off.
+        controller.toggleFrame()
+        assertEquals(false, controller.state.value.showFrame)
+
+        // Turning the queue back on restores the previous visible mode.
+        controller.setQueueVisible(true)
+        assertEquals(QueueVisibility.AttentionOnly, controller.state.value.queueVisibility)
+        assertEquals(QueueVisibility.AttentionOnly, preferences.lastVisibleQueueVisibility)
+        controller.stop()
+    }
+
+    @Test
+    fun appliesSetQueueVisibleCommandAndRemembersMode() = runTest {
+        val preferences = FakePreferences(queueVisibility = QueueVisibility.Always)
+        val bridge = FakeBridge().apply {
+            nextState = StateWire(
+                protocol = 1,
+                commands = listOf(
+                    CommandWire(id = "q1", type = "set-queue-visibility", value = "attention"),
+                    CommandWire(id = "q2", type = "set-queue-visible", showQueue = false),
+                ),
+            )
+        }
+        val controller = controller(backgroundScope, FakeDiscovery(bridgeInfo()), bridge, preferences)
+        controller.start()
+        runCurrent()
+        assertEquals(QueueVisibility.Hidden, controller.state.value.queueVisibility)
+        assertEquals(QueueVisibility.AttentionOnly, preferences.lastVisibleQueueVisibility)
+
+        bridge.nextState = StateWire(
+            protocol = 1,
+            commands = listOf(CommandWire(id = "q3", type = "set-queue-visible", showQueue = true)),
+        )
+        advanceTimeBy(600)
+        runCurrent()
+        assertEquals(QueueVisibility.AttentionOnly, controller.state.value.queueVisibility)
+        assertEquals(
+            listOf("q1", "q2", "q3"),
+            bridge.ackCalls,
+        )
         controller.stop()
     }
 

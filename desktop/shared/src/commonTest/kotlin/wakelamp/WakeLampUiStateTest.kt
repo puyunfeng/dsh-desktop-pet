@@ -84,4 +84,28 @@ class WakeLampUiStateTest {
         assertFalse(attention.copy(queueVisibility = QueueVisibility.Hidden).widgetVisible)
         assertEquals("仅介入时", attention.copy(queueVisibility = QueueVisibility.AttentionOnly).queueVisibilityLabel)
     }
+
+    @Test
+    fun borderAndQueueVisibleFlagsAreIndependent() {
+        val state = WakeLampUiState(
+            frameMode = FrameMode.Attention,
+            tasks = listOf(TaskLamp(id = "a", red = true)),
+        )
+        assertTrue(state.frameVisible)
+        assertTrue(state.queueVisible)
+        assertTrue(state.widgetVisible)
+
+        // Border only.
+        assertTrue(state.copy(queueVisibility = QueueVisibility.Hidden).let {
+            it.frameVisible && !it.queueVisible && !it.widgetVisible
+        })
+        // Queue only.
+        assertTrue(state.copy(showFrame = false).let {
+            !it.frameVisible && it.queueVisible && it.widgetVisible
+        })
+        // Neither.
+        assertTrue(state.copy(showFrame = false, queueVisibility = QueueVisibility.Hidden).let {
+            !it.frameVisible && !it.queueVisible && !it.widgetVisible
+        })
+    }
 }

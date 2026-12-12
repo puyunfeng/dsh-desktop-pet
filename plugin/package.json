@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-wakelamp-bridge",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "Publishes DeepSeek Harness session activity to a local Wake Lamp and can install and launch it.",

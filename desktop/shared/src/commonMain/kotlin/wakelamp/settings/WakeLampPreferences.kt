@@ -9,6 +9,7 @@ internal interface WakeLampPreferences {
     fun loadShowFrame(): Boolean
     fun loadGlassOpacity(): Float
     fun loadQueueVisibility(): QueueVisibility
+    fun loadLastVisibleQueueVisibility(): QueueVisibility
     fun loadQueuePlacement(): QueuePlacement
     fun loadShowIndex(): Boolean
     fun loadShowTaskTitle(): Boolean
@@ -21,6 +22,7 @@ internal interface WakeLampPreferences {
     fun saveShowFrame(value: Boolean)
     fun saveGlassOpacity(value: Float)
     fun saveQueueVisibility(value: QueueVisibility)
+    fun saveLastVisibleQueueVisibility(value: QueueVisibility)
     fun saveQueuePlacement(value: QueuePlacement)
     fun saveShowIndex(value: Boolean)
     fun saveShowTaskTitle(value: Boolean)

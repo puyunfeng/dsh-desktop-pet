@@ -232,6 +232,7 @@ X-DSH-Wakelamp-Client: <clientId>
 { "type": "set-layout", "value": "horizontal" | "vertical" }
 { "type": "set-size", "value": "64" }
 { "type": "set-visibility", "showFrame": true }
+{ "type": "set-queue-visible", "showQueue": true }
 { "type": "set-queue-visibility", "value": "always" | "attention" | "hidden" }
 { "type": "set-queue-placement", "value": "floating" | "status" }
 { "type": "set-blink", "blinkRunning": true, "blinkAttention": true, "blinkCompleted": false }
@@ -243,6 +244,6 @@ X-DSH-Wakelamp-Client: <clientId>
 { "type": "reconnect" }
 ```
 
-命令进入 `GET /v1/state` 的 `commands` 数组；桌面程序应用后通过 `/v1/commands/ack` 确认。`set-size` 接受 10–160 的像素值并统一所有圆灯，也保留 `small/medium/large` 快捷值。`set-queue-visibility` 的 `always` 表示有任务就显示，`attention` 表示仅存在需要介入的任务时显示，`hidden` 表示始终隐藏；`cycle-queue-visibility` 按 一直→仅介入时→隐藏 循环。`set-queue-placement` 的 `status` 表示状态栏中间（macOS 菜单栏下方居中，Windows 任务栏上方居中），`floating` 表示可拖动悬浮；状态栏模式不可拖动。`set-index` 控制圆球内序号的显示与隐藏；`set-task-title` 控制头顶任务标题的显示与隐藏（默认关闭）；`set-glass-opacity` 接受 0–1 的边框内毛玻璃透明度，颜色跟随当前红/绿边框；`set-blink` 控制黄/红/绿三种状态的呼吸式闪烁；桌面程序每次轮询会把当前设置（含 `sizePx`）作为查询参数带回，控制台据此回显。测试状态只替换返回给桌面程序/控制台的快照，不写 Session，不改变真实任务；`clear` 立即恢复真实状态。
+命令进入 `GET /v1/state` 的 `commands` 数组；桌面程序应用后通过 `/v1/commands/ack` 确认。`set-size` 接受 10–160 的像素值并统一所有圆灯，也保留 `small/medium/large` 快捷值。`set-visibility.showFrame` 控制屏幕边缘边框，`set-queue-visible.showQueue` 控制悬浮队列，两者互相独立，可只开其一或同时开启。`set-queue-visibility` 的 `always` 表示有任务就显示，`attention` 表示仅存在需要介入的任务时显示，`hidden` 表示隐藏队列（等价于 `set-queue-visible: false`）；队列重新打开时会恢复上次的 `always/attention` 模式。`cycle-queue-visibility` 按 一直→仅介入时→隐藏 循环。`set-queue-placement` 的 `status` 表示状态栏中间（macOS 菜单栏下方居中，Windows 任务栏上方居中），`floating` 表示可拖动悬浮；状态栏模式不可拖动。`set-index` 控制圆球内序号的显示与隐藏；`set-task-title` 控制头顶任务标题的显示与隐藏（默认关闭）；`set-glass-opacity` 接受 0–1 的边框内毛玻璃透明度，颜色跟随当前红/绿边框；`set-blink` 控制黄/红/绿三种状态的呼吸式闪烁；桌面程序每次轮询会把当前设置（含 `sizePx`）作为查询参数带回，控制台据此回显。测试状态只替换返回给桌面程序/控制台的快照，不写 Session，不改变真实任务；`clear` 立即恢复真实状态。
 
 插件的 Plugins 详情页通过 client 半部注册“唤醒灯配置”动作；新增 client 半部后需要重启 DSH 一次以加载客户端模块图。

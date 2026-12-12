@@ -44,6 +44,15 @@ internal class WakeLampController(
     private var forceRediscovery = false
     private var lastInfo: BridgeInfo? = null
 
+    /**
+     * Remembers the queue mode to restore after the queue layer is switched
+     * back on. Hiding the queue must not silently reset "attention only".
+     */
+    private var lastVisibleQueueVisibility: QueueVisibility =
+        runCatching { preferences.loadLastVisibleQueueVisibility() }
+            .getOrDefault(QueueVisibility.Always)
+            .takeIf { it != QueueVisibility.Hidden } ?: QueueVisibility.Always
+
     fun start() {
         if (loop?.isActive == true) return
         loop = scope.launch { runLoop() }
@@ -95,6 +104,33 @@ internal class WakeLampController(
         setQueueVisibility(next)
     }
 
+    /** Cycles only the two "visible" modes; the layer switch owns hiding. */
+    fun cycleQueueMode() {
+        val next = when (_state.value.queueVisibility) {
+            QueueVisibility.Always -> QueueVisibility.AttentionOnly
+            QueueVisibility.AttentionOnly, QueueVisibility.Hidden -> QueueVisibility.Always
+        }
+        setQueueVisibility(next)
+    }
+
+    /**
+     * Independent queue layer switch, mirroring [setShowFrame] for the border.
+     * Turning it back on restores the last visible mode (always/attention only).
+     */
+    fun setQueueVisible(visible: Boolean) {
+        if (visible) {
+            if (_state.value.queueVisibility == QueueVisibility.Hidden) {
+                setQueueVisibility(lastVisibleQueueVisibility)
+            }
+        } else if (_state.value.queueVisibility != QueueVisibility.Hidden) {
+            setQueueVisibility(QueueVisibility.Hidden)
+        }
+    }
+
+    fun toggleQueueVisible() {
+        setQueueVisible(!_state.value.queueVisible)
+    }
+
     fun setShowFrame(value: Boolean) {
         if (_state.value.showFrame == value) return
         _state.value = _state.value.copy(showFrame = value)
@@ -109,6 +145,10 @@ internal class WakeLampController(
     }
 
     fun setQueueVisibility(value: QueueVisibility) {
+        if (value != QueueVisibility.Hidden && lastVisibleQueueVisibility != value) {
+            lastVisibleQueueVisibility = value
+            runCatching { preferences.saveLastVisibleQueueVisibility(value) }
+        }
         if (_state.value.queueVisibility == value) return
         _state.value = _state.value.copy(queueVisibility = value)
         runCatching { preferences.saveQueueVisibility(value) }
@@ -328,6 +368,7 @@ internal class WakeLampController(
                 }
             }
             "set-visibility" -> command.showFrame?.let(::setShowFrame)
+            "set-queue-visible" -> command.showQueue?.let(::setQueueVisible)
             "set-glass-opacity" -> command.value?.toFloatOrNull()?.let(::setGlassOpacity)
             "set-queue-placement" -> when (command.value) {
                 "status", "statusbar" -> setQueuePlacement(QueuePlacement.StatusBar)

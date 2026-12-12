@@ -3,7 +3,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 APP_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-VERSION="${DSH_WAKELAMP_VERSION:-1.1.0}"
+VERSION="${DSH_WAKELAMP_VERSION:-1.2.0}"
 OUT="$APP_ROOT/../dist/macos-arm64"
 ARCHIVE="$OUT/DSH Wake Lamp.tar.gz"
 

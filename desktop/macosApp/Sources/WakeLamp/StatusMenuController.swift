@@ -5,7 +5,8 @@ final class StatusMenuController {
     private let statusItem: NSStatusItem
     private let viewModel: WakeLampViewModel
     private let frameItem = NSMenuItem(title: "显示边框", action: nil, keyEquivalent: "")
-    private let queueItem = NSMenuItem(title: "队列显示：一直显示", action: nil, keyEquivalent: "")
+    private let queueVisibleItem = NSMenuItem(title: "显示悬浮队列", action: nil, keyEquivalent: "")
+    private let queueItem = NSMenuItem(title: "队列模式：一直显示", action: nil, keyEquivalent: "")
     private let placementItem = NSMenuItem(title: "队列位置：悬浮", action: nil, keyEquivalent: "")
     private let layoutItem = NSMenuItem(title: "改为竖直排列", action: nil, keyEquivalent: "")
     private let sizeItem = NSMenuItem(title: "圆灯大小：中号", action: nil, keyEquivalent: "")
@@ -28,8 +29,10 @@ final class StatusMenuController {
         let menu = NSMenu()
         frameItem.target = self
         frameItem.action = #selector(toggleFrame)
+        queueVisibleItem.target = self
+        queueVisibleItem.action = #selector(toggleQueueVisible)
         queueItem.target = self
-        queueItem.action = #selector(cycleQueueVisibility)
+        queueItem.action = #selector(cycleQueueMode)
         placementItem.target = self
         placementItem.action = #selector(cycleQueuePlacement)
         layoutItem.target = self
@@ -41,6 +44,7 @@ final class StatusMenuController {
         connectionItem.isEnabled = false
 
         menu.addItem(frameItem)
+        menu.addItem(queueVisibleItem)
         menu.addItem(queueItem)
         menu.addItem(placementItem)
         menu.addItem(layoutItem)
@@ -57,7 +61,8 @@ final class StatusMenuController {
 
     func update(_ state: WakeLampUiState) {
         frameItem.state = state.showFrame ? .on : .off
-        queueItem.title = "队列显示：\(state.queueVisibilityLabel)（点击切换）"
+        queueVisibleItem.state = state.queueVisible ? .on : .off
+        queueItem.title = "队列模式：\(state.queueModeLabel)（点击切换）"
         placementItem.title = "队列位置：\(state.queuePlacementLabel)（点击切换）"
         layoutItem.title = state.horizontal ? "改为竖直排列" : "改为横向排列"
         sizeItem.title = "圆灯大小：\(state.sizeLabel)（点击切换）"
@@ -71,6 +76,14 @@ final class StatusMenuController {
 
     @objc private func cycleQueueVisibility() {
         viewModel.cycleQueueVisibility()
+    }
+
+    @objc private func toggleQueueVisible() {
+        viewModel.setQueueVisible(visible: !viewModel.state.queueVisible)
+    }
+
+    @objc private func cycleQueueMode() {
+        viewModel.cycleQueueMode()
     }
 
     @objc private func cycleQueuePlacement() {

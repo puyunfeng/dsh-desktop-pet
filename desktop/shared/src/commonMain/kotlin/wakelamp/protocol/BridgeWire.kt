@@ -26,6 +26,7 @@ internal data class CommandWire(
     val type: String = "",
     val value: String? = null,
     val showFrame: Boolean? = null,
+    val showQueue: Boolean? = null,
     val showBadge: Boolean? = null,
     val showIndex: Boolean? = null,
     val showTitle: Boolean? = null,
