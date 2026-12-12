@@ -8,6 +8,7 @@ internal data class ClientInfo(
     val clientId: String,
     val appVersion: String,
     val platform: String,
+    val pid: Int? = null,
 )
 
 internal interface BridgeDiscovery {

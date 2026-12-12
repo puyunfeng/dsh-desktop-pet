@@ -131,6 +131,25 @@ test('method and path errors are explicit', async () => {
   }
 })
 
+test('malformed and oversized bodies use the documented status codes', async () => {
+  const { server, url } = await makeServer()
+  try {
+    const send = body => fetch(`${url}/v1/hello`, {
+      method: 'POST',
+      headers: auth({ 'Content-Type': 'application/json' }),
+      body,
+    })
+
+    assert.equal((await send('{not json')).status, 400)
+    assert.equal((await send('[]')).status, 400)
+
+    const oversized = JSON.stringify({ protocol: 1, clientId: 'x'.repeat(9000) })
+    assert.equal((await send(oversized)).status, 413)
+  } finally {
+    await server.stop()
+  }
+})
+
 test('discovery file is atomic and owned removal protects newer instances', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'dsh-wakelamp-discovery-'))
   const file = join(directory, 'bridge.json')

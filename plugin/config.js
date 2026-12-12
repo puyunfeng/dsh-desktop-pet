@@ -19,6 +19,10 @@ export function dshHome(env = process.env) {
 }
 
 export function defaultBridgeFile(env = process.env) {
+  const override = typeof env.DSH_WAKELAMP_BRIDGE_FILE === 'string'
+    ? env.DSH_WAKELAMP_BRIDGE_FILE.trim()
+    : ''
+  if (override.length > 0) return expandPath(override)
   return join(dshHome(env), 'dsh-wakelamp', 'bridge.json')
 }
 

@@ -29,7 +29,7 @@ export class DesktopManager {
     this.userClosed = false
     this.lastLaunchAt = 0
     this.attempts = []
-    this.lastError = undefined
+    this.lastError = null
     this.task = undefined
   }
 
@@ -66,14 +66,15 @@ export class DesktopManager {
   }
 
   async run(reason) {
+    const startedAt = this.now()
+    this.lastLaunchAt = startedAt
+    this.attempts.push(startedAt)
     try {
       const installed = await this.installer.ensureInstalled()
       if (this.disposed) return
       await this.launch(installed.entryPath, { platform: this.platform, logger: this.logger })
-      this.lastLaunchAt = this.now()
-      this.attempts.push(this.lastLaunchAt)
       this.userClosed = false
-      this.lastError = undefined
+      this.lastError = null
       this.logger.info?.(`DSH Wake Lamp launched (${reason}) from ${installed.entryPath}`)
     } catch (error) {
       this.lastError = error instanceof Error ? error.message : String(error)
@@ -83,7 +84,7 @@ export class DesktopManager {
 
   onClientConnected() {
     this.userClosed = false
-    this.lastError = undefined
+    this.lastError = null
   }
 
   onClientGoodbye() {

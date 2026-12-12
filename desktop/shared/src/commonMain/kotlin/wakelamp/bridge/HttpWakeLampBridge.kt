@@ -40,6 +40,7 @@ internal class HttpWakeLampBridge(
                     clientId = client.clientId,
                     appVersion = client.appVersion,
                     platform = client.platform,
+                    pid = client.pid,
                 ),
             ),
         )

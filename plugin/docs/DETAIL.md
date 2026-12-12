@@ -13,7 +13,7 @@
 
 ## 使用
 
-1. 在插件目录执行 `node --test test/`，然后构建桌面程序并把产物发布到 `~/.dsh/dsh-wakelamp/dist/`。
+1. 在插件目录执行 `node --test test/*.test.js`，然后构建桌面程序并把产物发布到 `~/.dsh/dsh-wakelamp/dist/`。
 2. 通过 Plugin Manager 或 `dsh plugin add <目录>` 安装本插件。
 3. 插件加载后会启动 `127.0.0.1:47821` 的桥，并尝试安装/启动唤醒灯。
 4. 桌面程序读取 `~/.dsh/dsh-wakelamp/bridge.json` 连接。
@@ -34,7 +34,7 @@ install:
 
 ## 隐私
 
-桥只监听 `127.0.0.1`，使用每次启动生成的 token 鉴权；载荷包含任务 ID、session title（回退 cwd 目录名）、状态和完成剩余时间，不包含提示词、模型输出、工具参数或结果。发现文件权限为 `0600`。
+桥只监听 `127.0.0.1`，使用每次插件加载生成的 token 鉴权；载荷包含任务 ID、session title（回退 cwd 目录名）、状态和完成剩余时间，不包含提示词、模型输出、工具参数或结果。发现文件在 POSIX 平台权限为 `0600`；Windows 上由用户目录 ACL 控制。
 
 ## Web 控制台
 

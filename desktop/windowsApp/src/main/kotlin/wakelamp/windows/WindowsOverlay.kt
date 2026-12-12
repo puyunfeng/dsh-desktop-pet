@@ -59,7 +59,7 @@ internal object WindowsOverlay {
         }
         try {
             val pointer = Native.getWindowPointer(window) ?: return
-            if (Pointer.NULL.equals(pointer)) return
+            if (Pointer.nativeValue(pointer) == 0L) return
             val policy = AccentPolicy().apply {
                 accentState = ACCENT_ENABLE_ACRYLICBLURBEHIND
                 accentFlags = 2
@@ -82,7 +82,7 @@ internal object WindowsOverlay {
         if (!System.getProperty("os.name").lowercase().contains("win")) return
         try {
             val pointer = Native.getWindowPointer(window) ?: return
-            if (Pointer.NULL.equals(pointer)) return
+            if (Pointer.nativeValue(pointer) == 0L) return
             val data = WindowCompositionAttributeData().apply {
                 attribute = WCA_ACCENT_POLICY
                 this.data = null
@@ -99,24 +99,75 @@ internal object WindowsOverlay {
         if (!System.getProperty("os.name").lowercase().contains("win")) return
         try {
             val pointer = Native.getWindowPointer(window) ?: return
-            if (Pointer.NULL.equals(pointer)) return
-            val hwnd = WinDef.HWND(pointer)
+            if (Pointer.nativeValue(pointer) == 0L) return
             val user32 = User32.INSTANCE
-            var style = user32.GetWindowLongPtr(hwnd, GWL_EXSTYLE).toLong()
-            style = style or WS_EX_LAYERED.toLong() or WS_EX_TOOLWINDOW.toLong() or WS_EX_NOACTIVATE.toLong()
-            if (transparent) style = style or WS_EX_TRANSPARENT.toLong()
-            user32.SetWindowLongPtr(hwnd, GWL_EXSTYLE, BaseTSD.LONG_PTR(style).toPointer())
-            user32.SetWindowPos(
-                hwnd,
-                WinDef.HWND(Pointer.NULL),
-                0,
-                0,
-                0,
-                0,
-                WinUser.SWP_NOMOVE or WinUser.SWP_NOSIZE or WinUser.SWP_NOZORDER or WinUser.SWP_FRAMECHANGED,
-            )
+            val original = WinDef.HWND(pointer)
+            // `Native.getWindowPointer` can return the AWT child canvas rather
+            // than the top-level frame. Click-through must be set on the root
+            // frame as well, otherwise the non-transparent frame still receives
+            // hits inside the glass area. Walk GetParent rather than relying on
+            // a single GetAncestor call so every AWT/Compose wrapper is covered.
+            val root = rootOf(user32, original)
+            applyWindowStyle(user32, root, transparent, topLevel = true)
+            if (root.pointer != original.pointer) {
+                applyWindowStyle(user32, original, transparent, topLevel = false)
+            }
+
+            if (transparent) {
+                val targets = LinkedHashMap<Long, WinDef.HWND>()
+                targets[Pointer.nativeValue(original.pointer)] = original
+                try {
+                    user32.EnumChildWindows(root, object : WinUser.WNDENUMPROC {
+                        override fun callback(hwnd: WinDef.HWND, lParam: Pointer?): Boolean {
+                            targets[Pointer.nativeValue(hwnd.pointer)] = hwnd
+                            return true
+                        }
+                    }, null)
+                } catch (_: Throwable) {
+                    // Child enumeration is best effort; the root style is the
+                    // important one.
+                }
+                for (target in targets.values) {
+                    if (target.pointer != root.pointer) {
+                        applyWindowStyle(user32, target, transparent = true, topLevel = false)
+                    }
+                }
+            }
         } catch (_: Throwable) {
             // Style application is best effort; the window still works without it.
         }
+    }
+
+    private fun rootOf(user32: User32, hwnd: WinDef.HWND): WinDef.HWND {
+        var current = hwnd
+        repeat(16) {
+            val parent = user32.GetParent(current)
+            if (parent == null || Pointer.nativeValue(parent.pointer) == 0L) return current
+            current = parent
+        }
+        return current
+    }
+
+    private fun applyWindowStyle(
+        user32: User32,
+        hwnd: WinDef.HWND,
+        transparent: Boolean,
+        topLevel: Boolean,
+    ) {
+        var style = user32.GetWindowLongPtr(hwnd, GWL_EXSTYLE).toLong()
+        if (topLevel) {
+            style = style or WS_EX_LAYERED.toLong() or WS_EX_TOOLWINDOW.toLong() or WS_EX_NOACTIVATE.toLong()
+        }
+        if (transparent) style = style or WS_EX_TRANSPARENT.toLong()
+        user32.SetWindowLongPtr(hwnd, GWL_EXSTYLE, BaseTSD.LONG_PTR(style).toPointer())
+        user32.SetWindowPos(
+            hwnd,
+            WinDef.HWND(Pointer(0)),
+            0,
+            0,
+            0,
+            0,
+            WinUser.SWP_NOMOVE or WinUser.SWP_NOSIZE or WinUser.SWP_NOZORDER or WinUser.SWP_FRAMECHANGED,
+        )
     }
 }

@@ -30,10 +30,10 @@
 }
 ```
 
-- 插件以 `0700` 目录、`0600` 文件、tmp + rename 原子写入。
+- 插件以 `0700` 目录、`0600` 文件、tmp + rename 原子写入；POSIX 平台有效，Windows 上由用户目录 ACL 控制。
 - 每 10 秒刷新 `updatedAt`。
 - 正常关闭时仅删除仍属于本进程（token + pid 匹配）的文件。
-- token 每次插件进程启动重新生成。
+- token 每次插件实例加载时重新生成。
 - 桌面程序读取失败、版本不是 1、端口/token 非法时视为未连接并重试。
 
 ## 2. 鉴权与传输
@@ -106,7 +106,7 @@ X-DSH-Wakelamp-Client: <clientId>
 | `runningCount` | 正在执行 turn 的根会话数；`session.header.origin === "subagent"` 不计入 |
 | `attentionCount` | 存在任意介入原因的会话数，含子代理 |
 | `completion` | 最近一次成功根 turn；`remainingMs` 由服务端按 hold 时间计算；过期或没有则为 `null` |
-| `commands` | 插件→桌面程序的单向指令；v1 仅 `reconnect` |
+| `commands` | 插件→桌面程序的单向指令；包含第 7 节列出的布局/尺寸/显隐/队列/闪烁/标题命令以及 `reconnect` |
 | `tasks` | 每个活动任务一项；`title` 为 session title（回退项目目录名）；`state` 为 `running` / `attention` / `completed`；`remainingMs` 仅 `completed` 有意义 |
 | `seq` | 逻辑状态变化时递增，便于测试/诊断 |
 
@@ -116,7 +116,7 @@ X-DSH-Wakelamp-Client: <clientId>
 - 任意会话存在审批/提问 → 该项为 `attention`（优先于 running）；
 - 根会话刚成功完成 → 一项 `completed`，在 hold 窗口内保留，过期后从列表移除；
 - 子代理的进行中 turn 不产生 running 项，但其介入会产生 attention 项；
-- `title` 取 DSH session title，尚未生成时回退到 session 的 cwd 目录名；
+- `title` 取 DSH session title，尚未生成时回退到 session 的 cwd 目录名；超过 80 字符时截断到 80 字符；
 - 数组顺序稳定（会话注册顺序），桌面程序按顺序横向/竖直排列；
 - 旧插件不返回 `tasks` 时，桌面程序可用 `runningCount`/`attentionCount`/`completion` 合成兼容圆灯。
 
@@ -206,7 +206,7 @@ X-DSH-Wakelamp-Client: <clientId>
 
 ## 6. 安全与隐私
 
-- 只监听回环地址，token 每次进程启动轮换。
+- 只监听回环地址，token 每次插件加载轮换。
 - 状态载荷包含任务 ID、session title 和 cwd 目录名（用于标题回退），不包含提示词、模型输出或工具参数。
 - 发现文件 `0600`，目录 `0700`。
 - 桌面程序不向任何远程地址发送状态。
@@ -238,12 +238,14 @@ X-DSH-Wakelamp-Client: <clientId>
 { "type": "set-blink", "blinkRunning": true, "blinkAttention": true, "blinkCompleted": false }
 { "type": "set-index", "showIndex": false }
 { "type": "set-task-title", "showTitle": false }
-{ "type": "set-glass-opacity", "value": "0.35" }
+{ "type": "set-glass-opacity", "value": "0.15" }
 { "type": "toggle-frame" }
 { "type": "cycle-queue-visibility" }
+{ "type": "toggle-badge" }
+{ "type": "cycle-queue-placement" }
 { "type": "reconnect" }
 ```
 
-命令进入 `GET /v1/state` 的 `commands` 数组；桌面程序应用后通过 `/v1/commands/ack` 确认。`set-size` 接受 10–160 的像素值并统一所有圆灯，也保留 `small/medium/large` 快捷值。`set-visibility.showFrame` 控制屏幕边缘边框，`set-queue-visible.showQueue` 控制悬浮队列，两者互相独立，可只开其一或同时开启。`set-queue-visibility` 的 `always` 表示有任务就显示，`attention` 表示仅存在需要介入的任务时显示，`hidden` 表示隐藏队列（等价于 `set-queue-visible: false`）；队列重新打开时会恢复上次的 `always/attention` 模式。`cycle-queue-visibility` 按 一直→仅介入时→隐藏 循环。`set-queue-placement` 的 `status` 表示状态栏中间（macOS 菜单栏下方居中，Windows 任务栏上方居中），`floating` 表示可拖动悬浮；状态栏模式不可拖动。`set-index` 控制圆球内序号的显示与隐藏；`set-task-title` 控制头顶任务标题的显示与隐藏（默认关闭）；`set-glass-opacity` 接受 0–1 的边框内毛玻璃透明度，颜色跟随当前红/绿边框；`set-blink` 控制黄/红/绿三种状态的呼吸式闪烁；桌面程序每次轮询会把当前设置（含 `sizePx`）作为查询参数带回，控制台据此回显。测试状态只替换返回给桌面程序/控制台的快照，不写 Session，不改变真实任务；`clear` 立即恢复真实状态。
+`toggle-badge` 是 `cycle-queue-visibility` 的旧别名；`cycle-queue-placement` 在悬浮/状态栏之间切换。命令进入 `GET /v1/state` 的 `commands` 数组；桌面程序应用后通过 `/v1/commands/ack` 确认。`set-size` 接受 10–160 的逻辑像素值（Windows 为 dp、macOS 为 pt）并统一所有圆灯，也保留 `small/medium/large` 快捷值。`set-visibility.showFrame` 控制屏幕边缘边框，`set-queue-visible.showQueue` 控制悬浮队列，两者互相独立，可只开其一或同时开启。`set-queue-visibility` 的 `always` 表示有任务就显示，`attention` 表示仅存在需要介入的任务时显示，`hidden` 表示隐藏队列（等价于 `set-queue-visible: false`）；队列重新打开时会恢复上次的 `always/attention` 模式。`cycle-queue-visibility` 按 一直→仅介入时→隐藏 循环。`set-queue-placement` 的 `status` 表示状态栏中间（macOS 菜单栏下方居中，Windows 任务栏上方居中），`floating` 表示可拖动悬浮；状态栏模式不可拖动。`set-index` 控制圆球内序号的显示与隐藏；`set-task-title` 控制头顶任务标题的显示与隐藏（默认关闭）；`set-glass-opacity` 接受 0–1 的边框内色调透明度（Windows 为全屏低透明度色调、不做 DWM 模糊），颜色跟随当前红/绿边框；`set-blink` 控制黄/红/绿三种状态的呼吸式闪烁；桌面程序每次轮询会把当前设置（含 `sizePx`）作为查询参数带回，控制台据此回显。测试状态只替换返回给桌面程序/控制台的快照，不写 Session，不改变真实任务；`clear` 立即恢复真实状态。
 
 插件的 Plugins 详情页通过 client 半部注册“唤醒灯配置”动作；新增 client 半部后需要重启 DSH 一次以加载客户端模块图。

@@ -7,7 +7,7 @@ DeepSeek Harness Host 插件（附带轻量 client 半部提供配置入口）�
 - 每个任务一个条目：根会话 running、任意会话 attention、根会话 completed（保留 hold 窗口）；每项带 session title（回退 cwd 目录名）；
 - 需要人介入：审批、`ask_user_question`、计划审阅等；
 - 最近一次成功完成（默认 10s 绿灯窗口）；
-- 双向通道：桌面程序 `hello` / 状态轮询（兼心跳）/ `goodbye` / 命令确认；插件返回状态与 `reconnect` 命令；
+- 双向通道：桌面程序 `hello` / 状态轮询（兼心跳）/ `goodbye` / 命令确认；插件返回状态与设置命令（布局、尺寸、显隐、队列、闪烁、标题、重连等）。
 - 安装与启动：
   - 默认从 `~/.dsh/dsh-wakelamp/dist/manifest.json` 安装本地构建产物；
   - 可选 HTTPS manifest + SHA-256 远程下载（默认关闭）；
@@ -73,7 +73,7 @@ node tools/mock-bridge.js --port 47999 --bridge-file /tmp/dsh-wakelamp-mock/brid
 
 ## 隐私
 
-桥只监听 `127.0.0.1`；token 每次进程启动轮换；载荷包含任务 ID、session title（回退 cwd 目录名）、状态和完成剩余时间，不包含提示词、模型输出、工具参数或结果；发现文件 `0600`。
+桥只监听 `127.0.0.1`；token 每次插件加载轮换；载荷包含任务 ID、session title（回退 cwd 目录名）、状态和完成剩余时间，不包含提示词、模型输出、工具参数或结果；发现文件在 POSIX 平台为 `0600`，Windows 上由用户目录 ACL 控制。
 
 ## 协议
 

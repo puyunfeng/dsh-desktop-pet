@@ -11,6 +11,7 @@ final class TrafficLightWindowController {
     private var lastHorizontal: Bool?
     private var lastStatusBar: Bool?
     private var floatingOrigin: NSPoint?
+    private var restoredPosition = false
 
     init(viewModel: WakeLampViewModel) {
         panel = NSPanel(
@@ -73,7 +74,7 @@ final class TrafficLightWindowController {
         let screen = NSScreen.main?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1920, height: 1080)
         let margin: CGFloat = 24
         let layoutChanged = lastHorizontal != nil && lastHorizontal != state.horizontal
-        let firstLayout = lastHorizontal == nil
+        let firstLayout = lastHorizontal == nil && !restoredPosition
         lastHorizontal = state.horizontal
         var frame = panel.frame
         if placementChanged {
@@ -113,6 +114,7 @@ final class TrafficLightWindowController {
     private func restorePosition() {
         panel.setFrameAutosaveName("dshWakeLampStack")
         if panel.setFrameUsingName("dshWakeLampStack") {
+            restoredPosition = true
             return
         }
         let screen = NSScreen.main?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1920, height: 1080)

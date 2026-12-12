@@ -57,6 +57,7 @@ test('builds detached launch commands per platform', () => {
 
 test('launches once on startup and skips when a client is already connected', async () => {
   const { manager, launched } = makeManager()
+  assert.equal(manager.health().launch.lastError, null)
   await manager.ensureRunning('startup')
   assert.equal(launched.length, 1)
   await manager.ensureRunning('startup')
@@ -108,6 +109,22 @@ test('installer failures are surfaced and do not block a later retry', async () 
   }
   await manager.ensureRunning('attention')
   assert.equal(launched.length, 1)
+})
+
+test('installer failures count toward cooldown and hourly cap', async () => {
+  const installer = makeInstaller(undefined, new Error('missing artifact'))
+  const { manager, launched } = makeManager({
+    config: makeConfig({ cooldownMs: 60_000 }),
+    installer,
+  })
+  await manager.ensureRunning('attention')
+  assert.equal(installer.calls, 1)
+  assert.match(manager.health().launch.lastError, /missing artifact/)
+
+  await manager.ensureRunning('attention')
+  assert.equal(installer.calls, 1)
+  assert.equal(launched.length, 0)
+  assert.equal(manager.health().launch.attemptsLastHour, 1)
 })
 
 test('a new attention episode bypasses the startup cooldown after a user quit', async () => {

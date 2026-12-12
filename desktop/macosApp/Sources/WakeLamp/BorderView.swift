@@ -1,7 +1,7 @@
 import AppKit
 
 final class BorderView: NSView {
-    enum Mode {
+    enum Mode: Equatable {
         case none
         case attention
         case green
@@ -10,6 +10,7 @@ final class BorderView: NSView {
     private let glowLayer = CAShapeLayer()
     private let edgeLayer = CAShapeLayer()
     private var mode: Mode = .none
+    private var modeApplied = false
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -40,7 +41,13 @@ final class BorderView: NSView {
     }
 
     func setMode(_ mode: Mode) {
+        // AppDelegate refreshes the frame every 0.5 s; rebuilding the pulse on
+        // every identical refresh would restart the 0.9 s animation forever.
+        // The first call must still run, even when it is `.none`, to initialize
+        // the layer colors/opacity.
+        guard !modeApplied || mode != self.mode else { return }
         self.mode = mode
+        modeApplied = true
         let color: NSColor
         switch mode {
         case .none:
