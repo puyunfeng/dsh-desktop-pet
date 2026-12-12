@@ -7,6 +7,7 @@ function loadFactory() {
     __ModuleLoader__: {
       load(value) { definition = value },
     },
+    location: { href: 'dsh-app://app/settings/plugins', assign() {} },
   }
   return import('../client.js').then(() => definition)
 }
@@ -41,10 +42,12 @@ test('plugin detail action links to the admin console only for this bundle', asy
   assert.equal(registered.length, 1)
   assert.equal(registered[0].options.name, 'plugins.detail.actions')
   const component = registered[0].component
+  const assigned = []
+  globalThis.window.location.assign = url => assigned.push(url)
   const element = component({ subject: { kind: 'bundle', pkg: { name: '@local/dsh-pet-bridge' } } })
-  assert.equal(element.type, 'a')
-  assert.equal(element.props.href, '/dsh-pet-bridge/admin')
-  assert.equal(element.props.target, '_blank')
+  assert.equal(element.type, 'button')
+  element.props.onClick({ preventDefault() {} })
+  assert.deepEqual(assigned, ['dsh-app://app/dsh-pet-bridge/admin'])
   assert.equal(component({ subject: { kind: 'bundle', pkg: { name: 'other' } } }), null)
   assert.equal(component({ subject: { kind: 'item', id: 'other' } }), null)
 })

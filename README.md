@@ -135,7 +135,7 @@ install:
 
 ## Web 控制台
 
-插件详情页（Plugins → 桌宠状态桥）提供“桌宠配置”按钮，点击打开本机 Web 控制台：
+插件详情页（Plugins → 桌宠状态桥）提供“桌宠配置”按钮；点击后在当前窗口打开本机 Web 控制台（macOS DSH 的 `dsh-app://app` 会转发到 Host，浏览器则走同源 HTTP）。控制台顶部有“返回 DSH”：
 
 - 状态：桥接端口、桌面客户端、任务/介入数、安装/启动状态、测试模式；
 - 桌面设置：横向/竖直排列，**统一自定义像素（10–160 px）**，**队列位置（悬浮/状态栏中间）**，**队列显示（一直/仅介入时/隐藏）**，切换边框，**边框毛玻璃透明度**，**显示/隐藏球内序号**，**显示/隐藏头顶标题**，分别开关黄/红/绿呼吸式闪烁；
@@ -145,9 +145,9 @@ install:
 
 ![Web 控制台](docs/screenshots/admin-console.png)
 
-页面地址：`http://<dsh-web-host>/dsh-pet-bridge/admin`。管理 API 需要页面内嵌的每次进程随机 token（`X-DSH-Pet-Admin`），只在本机 DSH Web 服务中提供。
+页面地址：`http://<dsh-web-host>/dsh-pet-bridge/admin`；在 Desktop 中也可用 `dsh-app://app/dsh-pet-bridge/admin`。管理 API 需要页面内嵌的每次进程随机 token（`X-DSH-Pet-Admin`），只在本机 DSH Web 服务中提供。
 
-> 新增的 client 半部需要 **重启 DSH 一次** 才会加载到客户端的模块图；在此之前控制台页面和 API 已可直接访问。重启后插件详情页会出现“桌宠配置”按钮。
+> client 半部由 DSH 客户端模块图加载。若按钮仍是旧行为或点击无反应，先刷新 DSH 页面；仍未更新则重启 DSH 一次。控制台页面与 API 也可通过上面的 URL 直接访问。
 
 ## 视觉确认
 

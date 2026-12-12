@@ -17,9 +17,17 @@ window.__ModuleLoader__.load({
       fontSize: '12px',
       fontWeight: 500,
       lineHeight: 1,
-      textDecoration: 'none',
       whiteSpace: 'nowrap',
       cursor: 'pointer',
+    }
+
+    function openAdmin(event) {
+      if (event && typeof event.preventDefault === 'function') event.preventDefault()
+      const href = (window.location && window.location.href) || 'http://127.0.0.1/'
+      const url = new URL('/dsh-pet-bridge/admin', href).toString()
+      // Navigate in the current renderer: dsh-app://app/... is forwarded to the
+      // Host, while a browser HTTP origin keeps the same relative path.
+      window.location.assign(url)
     }
 
     function ConfigAction(props) {
@@ -27,11 +35,10 @@ window.__ModuleLoader__.load({
       const pkg = subject && subject.pkg
       if (!pkg || pkg.name !== '@local/dsh-pet-bridge') return null
       return h(
-        'a',
+        'button',
         {
-          href: '/dsh-pet-bridge/admin',
-          target: '_blank',
-          rel: 'noopener noreferrer',
+          type: 'button',
+          onClick: openAdmin,
           style: buttonStyle,
           title: '打开桌宠 Web 控制台',
         },

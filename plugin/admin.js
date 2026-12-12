@@ -66,7 +66,7 @@ function page(token) {
   :root { color-scheme: dark; --bg:#0b0f14; --card:#151a21; --card2:#1b222b; --text:#e8eef7; --muted:#9aa7b8; --line:#2a3543; --accent:#8ab4f8; --red:#ff6b6b; --yellow:#f2b705; --green:#67d47a; }
   * { box-sizing: border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans SC",sans-serif; }
-  header { padding:24px 28px 12px; }
+  header { padding:24px 28px 12px; display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
   h1 { margin:0 0 4px; font-size:22px; font-weight:600; letter-spacing:.2px; }
   .sub { color:var(--muted); font-size:13px; }
   main { max-width:980px; margin:0 auto; padding:0 20px 40px; display:grid; gap:14px; }
@@ -103,6 +103,7 @@ function page(token) {
 <header>
   <h1>DSH 桌宠控制台</h1>
   <div class="sub">设置桌面圆灯，或注入测试状态确认颜色、布局与尺寸。此页面只在本机 DSH Web 服务中提供。</div>
+  <button id="back" type="button">返回 DSH</button>
 </header>
 <main>
   <section class="card">
@@ -278,6 +279,8 @@ function render(data) {
   }
   errorEl.textContent = '';
 }
+
+document.getElementById('back').addEventListener('click', () => window.history.back());
 
 const glassRange = document.getElementById('glassRange');
 const glassValue = document.getElementById('glassValue');

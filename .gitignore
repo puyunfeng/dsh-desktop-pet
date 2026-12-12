@@ -7,3 +7,6 @@ desktop/dist/
 .DS_Store
 *.log
 .kotlin/
+
+# Xcode/SwiftPM user state
+desktop/macosApp/.swiftpm/
