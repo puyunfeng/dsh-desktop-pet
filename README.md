@@ -189,6 +189,7 @@ install:
 - Windows Compose UI：`:windowsApp:compileKotlin` 与 `:windowsApp:createDistributable` 通过；1.3.4 已本地打包、发布，并由插件安装/启动，真实客户端连接成功（`appVersion=1.3.4`）；置顶/点击穿透/托盘/状态栏位置的实际交互仍需人工确认。
 - Windows 边框：1.3.4 修复了边框窗口被 DPI 双重换算的问题（此前 1281×721 只覆盖 1920×1080 屏幕左上角）和顶层 Frame 未设置 `WS_EX_TRANSPARENT` 的问题；DPI-aware 实测 Frame 为 `0,0 1921×1081`、exstyle `0x80800A8`（含 `0x20`），子 Canvas 也带 `0x20`。1920×1080 截图逐像素确认红边在 `x=0/1919`、`y=0/1079`；A/B 命中测试确认带 `0x20` 时鼠标落到下层窗口、移除后落回覆盖层。
 - 边框内部：1.3.4 移除 DWM 模糊与全屏高透明度着色，改为全屏低透明度色调（`glassOpacity` 控制，最大 8% 颜色），后方内容清晰可读；当前验证设置为 `0.8`（约 6.4% 色调），红色/绿色随状态变化。
+- 队列位置：Windows 的“状态栏中间”为**屏幕顶部居中**；实测 30×30 队列窗口 `rect=945,12`，中心 X=960（1920 宽屏幕），不再位于底部。
 - macOS：1.2.0 的 Kotlin/Native framework、Swift `.app` 构建成功；边框/悬浮队列的 4 种组合（仅边框/仅队列/同时/都关闭）已由 shared 测试覆盖，并在 1.2.0 上通过命令回显逐项验证；1.3.4 的 macOS 构建未在本次 Windows 环境复验。边框层级 25、毛玻璃 24、圆灯队列 26（毛玻璃在普通窗口之上、队列之下）。
 - 视觉确认：全部 11 张效果图已重新拍摄（1.1.0 配置）；作者 macOS 当前配置见 `docs/screenshots/statusbar-center.png`（10 px、仅球体、状态栏中间）；`stack-*.png` 为标题/序号/大号功能示例。
 - Web 控制台：页面已用独立 harness 渲染并截图；本机审计 profile 的 `/dsh-wakelamp/admin` 在线返回 200；旧 `/dsh-pet-bridge/admin` 仅在旧插件仍安装时返回 200（本机未执行迁移），移除旧插件后返回 404；设置命令已在线验证。
