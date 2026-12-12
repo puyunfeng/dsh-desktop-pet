@@ -1,0 +1,9 @@
+.gradle-home/
+desktop/.gradle/
+**/build/
+desktop/macosApp/.build/
+desktop/dist/
+.dev-state/
+.DS_Store
+*.log
+.kotlin/

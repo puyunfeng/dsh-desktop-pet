@@ -1,0 +1,87 @@
+package pet
+
+import pet.state.FrameMode
+import pet.state.PetUiState
+import pet.state.QueueVisibility
+import pet.state.TaskLamp
+import pet.state.WidgetLayout
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+class PetUiStateTest {
+    @Test
+    fun defaultsTo39PixelsAndHidesTheBallNumber() {
+        val state = PetUiState()
+        assertEquals(10, state.dotSize)
+        assertFalse(state.showIndex)
+        assertFalse(state.showTaskTitle)
+        assertEquals("10 px", state.sizeLabel)
+    }
+
+    @Test
+    fun oneLampPerTaskAndRedFrameStillWorks() {
+        val state = PetUiState(
+            frameMode = FrameMode.Attention,
+            runningCount = 2,
+            attentionCount = 1,
+            tasks = listOf(
+                TaskLamp(id = "a", yellow = true),
+                TaskLamp(id = "b", red = true),
+            ),
+        )
+        assertTrue(state.frameVisible)
+        assertTrue(state.redFrame)
+        assertFalse(state.greenFrame)
+        assertTrue(state.widgetVisible)
+        assertEquals(2, state.tasks.size)
+        assertEquals("a", state.tasks[0].id)
+        assertTrue(state.tasks[0].yellow)
+        assertTrue(state.tasks[1].red)
+    }
+
+    @Test
+    fun layoutDefaultIsHorizontalAndCanBeVertical() {
+        val state = PetUiState(tasks = listOf(TaskLamp(id = "a", yellow = true)))
+        assertTrue(state.horizontal)
+        assertEquals(WidgetLayout.Horizontal, state.layout)
+        assertFalse(state.copy(layout = WidgetLayout.Vertical).horizontal)
+    }
+
+    @Test
+    fun completionLampsCanAppearWithoutRunningTasks() {
+        val state = PetUiState(
+            frameMode = FrameMode.Completed,
+            tasks = listOf(TaskLamp(id = "done", green = true)),
+        )
+        assertTrue(state.frameVisible)
+        assertTrue(state.greenFrame)
+        assertTrue(state.widgetVisible)
+        assertTrue(state.tasks.single().green)
+    }
+
+    @Test
+    fun noTasksHidesTheFloatingLamps() {
+        val state = PetUiState(frameMode = FrameMode.None)
+        assertFalse(state.widgetVisible)
+        assertEquals(emptyList(), state.tasks)
+    }
+
+    @Test
+    fun queueVisibilityHasAlwaysAttentionOnlyAndHiddenModes() {
+        val running = PetUiState(
+            tasks = listOf(TaskLamp(id = "a", yellow = true)),
+            queueVisibility = QueueVisibility.Always,
+        )
+        assertTrue(running.widgetVisible)
+        assertFalse(running.copy(queueVisibility = QueueVisibility.AttentionOnly).widgetVisible)
+        assertFalse(running.copy(queueVisibility = QueueVisibility.Hidden).widgetVisible)
+
+        val attention = running.copy(tasks = listOf(TaskLamp(id = "a", red = true)))
+        assertTrue(attention.copy(queueVisibility = QueueVisibility.Always).widgetVisible)
+        assertTrue(attention.copy(queueVisibility = QueueVisibility.AttentionOnly).widgetVisible)
+        assertFalse(attention.copy(queueVisibility = QueueVisibility.Hidden).widgetVisible)
+        assertEquals("仅介入时", attention.copy(queueVisibility = QueueVisibility.AttentionOnly).queueVisibilityLabel)
+    }
+}

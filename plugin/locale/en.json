@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Desktop pet bridge",
+    "description": "Publishes local session activity to a desktop pet and can install and launch it.",
+    "detail": "docs/DETAIL.md"
+  }
+}

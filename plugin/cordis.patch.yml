@@ -1,0 +1,15 @@
+# Installed with `plugin add <this directory>` or Plugin Manager.
+- insert:
+    - id: dsh-pet-bridge
+      name: '@local/dsh-pet-bridge'
+      config:
+        port: 47821
+        completionHoldMs: 10000
+        launch:
+          onLoad: true
+          relaunchOnNextAttention: true
+          cooldownMs: 60000
+          maxAttemptsPerHour: 10
+        install:
+          source: local
+          manifestUrl: ''

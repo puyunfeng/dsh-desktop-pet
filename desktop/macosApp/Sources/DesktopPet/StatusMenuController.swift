@@ -1,0 +1,92 @@
+import AppKit
+import DesktopPetShared
+
+final class StatusMenuController {
+    private let statusItem: NSStatusItem
+    private let viewModel: PetViewModel
+    private let frameItem = NSMenuItem(title: "显示边框", action: nil, keyEquivalent: "")
+    private let queueItem = NSMenuItem(title: "队列显示：一直显示", action: nil, keyEquivalent: "")
+    private let placementItem = NSMenuItem(title: "队列位置：悬浮", action: nil, keyEquivalent: "")
+    private let layoutItem = NSMenuItem(title: "改为竖直排列", action: nil, keyEquivalent: "")
+    private let sizeItem = NSMenuItem(title: "圆灯大小：中号", action: nil, keyEquivalent: "")
+    private let connectionItem = NSMenuItem(title: "未连接 DSH", action: nil, keyEquivalent: "")
+    private let retryItem = NSMenuItem(title: "立即重连", action: nil, keyEquivalent: "")
+
+    init(viewModel: PetViewModel) {
+        self.viewModel = viewModel
+        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        if let button = statusItem.button {
+            button.image = NSImage(
+                systemSymbolName: "pawprint.fill",
+                accessibilityDescription: "DSH Desktop Pet"
+            )
+        }
+
+        let menu = NSMenu()
+        frameItem.target = self
+        frameItem.action = #selector(toggleFrame)
+        queueItem.target = self
+        queueItem.action = #selector(cycleQueueVisibility)
+        placementItem.target = self
+        placementItem.action = #selector(cycleQueuePlacement)
+        layoutItem.target = self
+        layoutItem.action = #selector(toggleLayout)
+        sizeItem.target = self
+        sizeItem.action = #selector(cycleSize)
+        retryItem.target = self
+        retryItem.action = #selector(refresh)
+        connectionItem.isEnabled = false
+
+        menu.addItem(frameItem)
+        menu.addItem(queueItem)
+        menu.addItem(placementItem)
+        menu.addItem(layoutItem)
+        menu.addItem(sizeItem)
+        menu.addItem(NSMenuItem.separator())
+        menu.addItem(connectionItem)
+        menu.addItem(retryItem)
+        menu.addItem(NSMenuItem.separator())
+        let quit = NSMenuItem(title: "退出", action: #selector(quit), keyEquivalent: "q")
+        quit.target = self
+        menu.addItem(quit)
+        statusItem.menu = menu
+    }
+
+    func update(_ state: PetUiState) {
+        frameItem.state = state.showFrame ? .on : .off
+        queueItem.title = "队列显示：\(state.queueVisibilityLabel)（点击切换）"
+        placementItem.title = "队列位置：\(state.queuePlacementLabel)（点击切换）"
+        layoutItem.title = state.horizontal ? "改为竖直排列" : "改为横向排列"
+        sizeItem.title = "圆灯大小：\(state.sizeLabel)（点击切换）"
+        connectionItem.title = state.isConnected ? "已连接 DSH" : "未连接 DSH"
+        statusItem.button?.toolTip = state.isConnected ? "DSH Desktop Pet · 已连接" : "DSH Desktop Pet · 未连接"
+    }
+
+    @objc private func toggleFrame() {
+        viewModel.toggleFrame()
+    }
+
+    @objc private func cycleQueueVisibility() {
+        viewModel.cycleQueueVisibility()
+    }
+
+    @objc private func cycleQueuePlacement() {
+        viewModel.cycleQueuePlacement()
+    }
+
+    @objc private func toggleLayout() {
+        viewModel.toggleLayout()
+    }
+
+    @objc private func cycleSize() {
+        viewModel.cycleSize()
+    }
+
+    @objc private func refresh() {
+        viewModel.refresh()
+    }
+
+    @objc private func quit() {
+        NSApp.terminate(nil)
+    }
+}

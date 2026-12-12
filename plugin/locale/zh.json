@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "桌宠状态桥",
+    "description": "把本机会话活动推送给桌面桌宠，并可在缺失时安装和启动它。",
+    "detail": "docs/DETAIL.md"
+  }
+}
