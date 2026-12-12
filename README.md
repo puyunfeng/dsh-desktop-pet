@@ -186,8 +186,8 @@ install:
 - Windows Compose UI：`:windowsApp:compileKotlin` 通过；Windows 真机的置顶/点击穿透/托盘行为仍需在 Windows 上确认。
 - macOS：Kotlin/Native framework、Swift `.app` 均构建成功；已用新 app + mock 完成视觉验证。边框层级 25、毛玻璃 24、圆灯队列 26（毛玻璃在普通窗口之上、队列之下）。
 - 视觉确认：全部 11 张效果图已重新拍摄；当前配置见 `docs/screenshots/statusbar-center.png`（10 px、仅球体、状态栏中间）；`stack-*.png` 为标题/序号/大号功能示例。
-- Web 控制台：页面已用独立 harness 渲染并截图；设置命令、测试场景和 API 鉴权由插件单测覆盖。
-- 重命名后的插件尚未装入当前 `desktop` profile；需要按下方迁移步骤重新发布、安装并重启 DSH 后才会在 DSH 内生效。
+- Web 控制台：页面已用独立 harness 渲染并截图；当前 profile 的 `/dsh-wakelamp/admin` 已在线返回 200，旧 `/dsh-pet-bridge/admin` 返回 404；设置命令也已在线验证。
+- 插件 0.2.0 已通过 Plugin Manager 装入当前 `desktop` profile；`DSH Wake Lamp.app` 1.1.0 已安装并在线，当前配置为 10 px、状态栏中间、标题/序号关闭。
 - 未在真实 DSH 中触发一次审批/提问（避免打扰）；该映射由 projection 单测、admin 测试场景和 mock 红框测试覆盖。
 
 ## 从旧名称迁移
