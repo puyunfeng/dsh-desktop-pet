@@ -55,5 +55,8 @@ internal actual fun platformName(): String = "macos"
 
 internal actual fun appVersion(): String {
     val version = NSBundle.mainBundle.objectForInfoDictionaryKey("CFBundleShortVersionString") as? String
-    return version ?: "dev"
+    return version ?: "1.3.4"
 }
+
+@OptIn(ExperimentalForeignApi::class)
+internal actual fun currentProcessId(): Int? = platform.posix.getpid()

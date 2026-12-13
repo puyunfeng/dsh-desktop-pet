@@ -131,8 +131,8 @@ function page(token) {
     </div>
     <div class="row" style="margin-bottom:10px">
       <span class="hint">统一像素</span>
-      <input id="sizeRange" type="range" min="10" max="160" step="1" value="58" style="width:180px">
-      <input id="sizeNumber" type="number" min="10" max="160" step="1" value="58" style="width:72px; padding:4px 6px; border-radius:8px; border:1px solid var(--line); background:var(--card2); color:var(--text)">
+      <input id="sizeRange" type="range" min="10" max="160" step="1" value="10" style="width:180px">
+      <input id="sizeNumber" type="number" min="10" max="160" step="1" value="10" style="width:72px; padding:4px 6px; border-radius:8px; border:1px solid var(--line); background:var(--card2); color:var(--text)">
       <button id="applySize" class="primary">应用</button>
     </div>
     <div class="hint" style="margin-bottom:10px">所有圆灯统一为同一像素直径（10–160 px），也可直接输入。</div>
@@ -309,7 +309,7 @@ const sizeRange = document.getElementById('sizeRange');
 const sizeNumber = document.getElementById('sizeNumber');
 function clampSize(value) {
   const number = Number(value);
-  if (!Number.isFinite(number)) return 58;
+  if (!Number.isFinite(number)) return 10;
   return Math.max(10, Math.min(160, Math.round(number)));
 }
 async function applySize() {

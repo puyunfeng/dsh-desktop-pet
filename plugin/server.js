@@ -143,6 +143,11 @@ export class BridgeServer {
     if (this.server !== undefined) return this.port
     const server = createServer((req, res) => {
       this.handle(req, res).catch(error => {
+        if (error instanceof RequestError) {
+          if (!res.headersSent) sendJson(res, error.status, { error: error.message })
+          else res.destroy()
+          return
+        }
         if (!res.headersSent) {
           sendJson(res, 500, { error: 'internal-error' })
         } else {

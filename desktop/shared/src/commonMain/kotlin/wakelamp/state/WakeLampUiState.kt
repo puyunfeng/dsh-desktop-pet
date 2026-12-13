@@ -140,9 +140,21 @@ data class WakeLampUiState(
     }
 
     val sizeLabel: String
-        get() = customDotSizePx?.let { "${it.coerceIn(MIN_DOT_SIZE_PX, MAX_DOT_SIZE_PX)} px" } ?: when (widgetSize) {
-            WidgetSize.Small -> "小号"
-            WidgetSize.Medium -> "中号"
-            WidgetSize.Large -> "大号"
+        get() {
+            val preset = when (widgetSize) {
+                WidgetSize.Small -> 44
+                WidgetSize.Medium -> 58
+                WidgetSize.Large -> 72
+            }
+            val px = customDotSizePx?.coerceIn(MIN_DOT_SIZE_PX, MAX_DOT_SIZE_PX) ?: preset
+            return if (px == preset) {
+                when (widgetSize) {
+                    WidgetSize.Small -> "小号"
+                    WidgetSize.Medium -> "中号"
+                    WidgetSize.Large -> "大号"
+                }
+            } else {
+                "$px px"
+            }
         }
 }

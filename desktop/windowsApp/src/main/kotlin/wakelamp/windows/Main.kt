@@ -1,5 +1,6 @@
 package wakelamp.windows
 
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -46,7 +47,6 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.onPointerEvent
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Tray
 import androidx.compose.ui.window.Window
+import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import kotlinx.coroutines.delay
@@ -81,6 +82,7 @@ fun main() {
             val viewModel = remember { WakeLampViewModel() }
             val state by viewModel.state.collectAsState()
             val positions = remember { BadgePositionStore() }
+            val hasSavedPosition = remember { positions.exists() }
 
             Tray(
                 icon = painterResource("tray.png"),
@@ -123,6 +125,7 @@ fun main() {
             TrafficLightWindow(
                 state = state,
                 initialPosition = positions.load(),
+                hasSavedPosition = hasSavedPosition,
                 onPositionChanged = positions::save,
                 onToggleFrame = viewModel::toggleFrame,
                 onCycleQueueMode = viewModel::cycleQueueMode,
@@ -144,6 +147,17 @@ fun main() {
 
 @Composable
 private fun BorderWindow(state: WakeLampUiState) {
+    val screen = GraphicsEnvironment.getLocalGraphicsEnvironment()
+        .defaultScreenDevice
+        .defaultConfiguration
+        .bounds
+    val borderState = rememberWindowState(
+        position = WindowPosition(0.dp, 0.dp),
+        // AWT reports user-space (logical) pixels; Compose dp uses the same
+        // 1280x720 logical size at 150% DPI. Do NOT divide by density again:
+        // 1280 dp * 1.5 = 1920 physical, which is the actual screen width.
+        size = DpSize((screen.width + 1).dp, (screen.height + 1).dp),
+    )
     var greenGlassSuppressed by remember { mutableStateOf(false) }
     LaunchedEffect(state.greenFrame) {
         greenGlassSuppressed = false
@@ -167,6 +181,7 @@ private fun BorderWindow(state: WakeLampUiState) {
         resizable = false,
         alwaysOnTop = true,
         focusable = false,
+        state = borderState,
         title = "DSH Wake Lamp Frame",
     ) {
         LaunchedEffect(Unit) {
@@ -177,21 +192,19 @@ private fun BorderWindow(state: WakeLampUiState) {
             WindowsOverlay.clickThrough(window)
         }
         LaunchedEffect(state.frameVisible) {
-            if (state.frameVisible) WindowsOverlay.clickThrough(window)
-        }
-        val glassColor = when {
-            state.redFrame -> java.awt.Color(0.72f, 0.16f, 0.14f)
-            state.greenFrame -> java.awt.Color(0.18f, 0.49f, 0.20f)
-            else -> null
-        }
-        val glassVisible = !(state.greenFrame && greenGlassSuppressed)
-        LaunchedEffect(state.frameVisible, state.redFrame, state.greenFrame, state.glassOpacity, greenGlassSuppressed) {
-            if (glassColor != null && state.frameVisible && glassVisible) {
-                WindowsOverlay.acrylic(window, glassColor, state.glassOpacity)
-            } else {
-                WindowsOverlay.clearAcrylic(window)
+            if (!state.frameVisible) return@LaunchedEffect
+            // Compose/AWT can re-apply window styles when the frame is shown, so
+            // keep the click-through bit latched.
+            repeat(20) {
+                WindowsOverlay.clickThrough(window)
+                delay(50)
+            }
+            while (true) {
+                WindowsOverlay.clickThrough(window)
+                delay(1_000)
             }
         }
+        val glassVisible = !(state.greenFrame && greenGlassSuppressed)
 
         val pulse by rememberInfiniteTransition(label = "frame-pulse").animateFloat(
             initialValue = 0.55f,
@@ -206,13 +219,18 @@ private fun BorderWindow(state: WakeLampUiState) {
         }
         Canvas(Modifier.fillMaxSize()) {
             if (color.alpha <= 0.01f) return@Canvas
-            val inset = 5.dp.toPx()
             val stroke = 5.dp.toPx()
+            // Keep the outer edge of the 5 dp stroke flush with the screen edge.
+            val inset = stroke / 2f
             val corner = CornerRadius(18f, 18f)
-            val size = Size(size.width - inset * 2, size.height - inset * 2)
+            val size = Size(size.width - stroke, size.height - stroke)
             if (state.glassOpacity > 0.001f && glassVisible) {
+                // Keep the glass as a very light full-screen tint. The DWM acrylic
+                // blur is intentionally not used on Windows: it made the content
+                // behind the frame unreadable. The console slider controls this
+                // tint from 0 (clear) to 1 (still only 8% colour).
                 drawRoundRect(
-                    color = color.copy(alpha = state.glassOpacity * 0.18f),
+                    color = color.copy(alpha = state.glassOpacity * 0.08f),
                     topLeft = Offset(inset, inset),
                     size = size,
                     cornerRadius = corner,
@@ -242,6 +260,7 @@ private fun BorderWindow(state: WakeLampUiState) {
 private fun TrafficLightWindow(
     state: WakeLampUiState,
     initialPosition: Point,
+    hasSavedPosition: Boolean,
     onPositionChanged: (Point) -> Unit,
     onToggleFrame: () -> Unit,
     onCycleQueueMode: () -> Unit,
@@ -268,6 +287,7 @@ private fun TrafficLightWindow(
     val width = contentWidth + 10
     val height = contentHeight + 10
     val cornerDp = ((dot + 10) * 12f / 49f).dp
+    val trafficWindowState = rememberWindowState(size = DpSize(width.dp, height.dp))
     Window(
         onCloseRequest = {},
         visible = state.widgetVisible,
@@ -276,43 +296,67 @@ private fun TrafficLightWindow(
         resizable = false,
         alwaysOnTop = true,
         focusable = false,
-        state = rememberWindowState(size = DpSize(width.dp, height.dp)),
+        state = trafficWindowState,
         title = "DSH Wake Lamp Traffic Light",
     ) {
-        val density = LocalDensity.current
         LaunchedEffect(Unit) {
             window.background = java.awt.Color(0, 0, 0, 0)
             window.isAlwaysOnTop = true
             window.focusableWindowState = false
-            window.setLocation(position.x, position.y)
+            // In status-bar mode the placement effect owns the position; the
+            // saved floating position must not overwrite the top-centre anchor.
+            if (!state.statusBarPlacement) {
+                window.setLocation(position.x, position.y)
+                trafficWindowState.position = WindowPosition(position.x.dp, position.y.dp)
+            }
             WindowsOverlay.toolWindow(window)
         }
-        LaunchedEffect(width, height, horizontal) {
-            val targetWidth = with(density) { width.dp.roundToPx() }
-            val targetHeight = with(density) { height.dp.roundToPx() }
+        LaunchedEffect(width, height, horizontal, state.statusBarPlacement) {
+            // AWT window bounds are logical user-space units; width/height are
+            // already in dp. Do not convert them with roundToPx() here.
+            val targetWidth = width
+            val targetHeight = height
             val old = window.bounds
-            val screen = GraphicsEnvironment.getLocalGraphicsEnvironment()
-                .defaultScreenDevice
-                .defaultConfiguration
-                .bounds
+            val work = GraphicsEnvironment.getLocalGraphicsEnvironment().maximumWindowBounds
             val margin = 24
             val layoutChanged = lastHorizontal != null && lastHorizontal != horizontal
+            val placementChanged = lastStatusBar != null && lastStatusBar != state.statusBarPlacement
             val firstLayout = lastHorizontal == null
             lastHorizontal = horizontal
-            val targetX = if (layoutChanged || firstLayout) {
-                screen.x + screen.width - margin - targetWidth
-            } else {
-                minOf(old.x + old.width - targetWidth, screen.x + screen.width - margin - targetWidth)
-                    .coerceAtLeast(screen.x + margin)
-            }
-            val targetY = if (layoutChanged || firstLayout) {
-                screen.y + screen.height - margin - targetHeight
-            } else {
-                minOf(old.y + old.height - targetHeight, screen.y + screen.height - margin - targetHeight)
-                    .coerceAtLeast(screen.y + margin)
+            lastStatusBar = state.statusBarPlacement
+            // A restored position must survive the first layout pass; only a fresh
+            // install (or a placement/layout change) re-anchors at the corner.
+            val keepSavedPosition = firstLayout && hasSavedPosition && !state.statusBarPlacement
+            val targetX: Int
+            val targetY: Int
+            when {
+                state.statusBarPlacement -> {
+                    // "Status bar middle" is the top center on Windows (below the
+                    // taskbar when the taskbar is docked at the top).
+                    targetX = work.x + (work.width - targetWidth) / 2
+                    targetY = work.y + 8
+                }
+                keepSavedPosition -> {
+                    targetX = initialPosition.x.coerceIn(work.x, maxOf(work.x, work.x + work.width - targetWidth))
+                    targetY = initialPosition.y.coerceIn(work.y, maxOf(work.y, work.y + work.height - targetHeight))
+                }
+                placementChanged || layoutChanged || firstLayout -> {
+                    targetX = work.x + work.width - margin - targetWidth
+                    targetY = work.y + work.height - margin - targetHeight
+                }
+                else -> {
+                    targetX = minOf(old.x + old.width - targetWidth, work.x + work.width - margin - targetWidth)
+                        .coerceAtLeast(work.x + margin)
+                    targetY = minOf(old.y + old.height - targetHeight, work.y + work.height - margin - targetHeight)
+                        .coerceAtLeast(work.y + margin)
+                }
             }
             if (old.x != targetX || old.y != targetY || old.width != targetWidth || old.height != targetHeight) {
+                trafficWindowState.position = WindowPosition(targetX.dp, targetY.dp)
+                if (state.statusBarPlacement) delay(50)
                 window.setBounds(targetX, targetY, targetWidth, targetHeight)
+            } else if (state.statusBarPlacement) {
+                trafficWindowState.position = WindowPosition(targetX.dp, targetY.dp)
             }
         }
         LaunchedEffect(state.widgetVisible) {
@@ -322,7 +366,11 @@ private fun TrafficLightWindow(
         val pulse by rememberInfiniteTransition(label = "lamp-pulse").animateFloat(
             initialValue = 0.55f,
             targetValue = 1f,
-            animationSpec = infiniteRepeatable(tween(1600), RepeatMode.Reverse),
+            // 800 ms per leg = 1.6 s round trip, matching the documented rhythm.
+            animationSpec = infiniteRepeatable(
+                tween(800, easing = CubicBezierEasing(0.42f, 0f, 0.58f, 1f)),
+                RepeatMode.Reverse,
+            ),
             label = "lamp-alpha",
         )
 
@@ -339,6 +387,7 @@ private fun TrafficLightWindow(
                             val next = Point(window.x + drag.x.toInt(), window.y + drag.y.toInt())
                             position = next
                             window.setLocation(next.x, next.y)
+                            trafficWindowState.position = WindowPosition(next.x.dp, next.y.dp)
                         },
                         onDragEnd = {
                             if (!state.statusBarPlacement) onPositionChanged(position)
@@ -467,14 +516,15 @@ private fun TaskDot(
     val style = lampStyle(task)
     val alpha = if (blink) pulse else 1f
     Box(
-        modifier = Modifier.size(sizeDp.dp),
+        modifier = Modifier
+            .size(sizeDp.dp)
+            .alpha(alpha),
         contentAlignment = Alignment.Center,
     ) {
         Canvas(
             Modifier
                 .fillMaxSize()
-                .clip(CircleShape)
-                .alpha(alpha),
+                .clip(CircleShape),
         ) {
             val radius = size.minDimension / 2f
             drawCircle(

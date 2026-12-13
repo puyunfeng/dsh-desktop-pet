@@ -6,11 +6,11 @@
  *   node tools/mock-bridge.js --bridge-file /tmp/dsh-wakelamp-mock/bridge.json
  *
  * The state timeline loops every 26 seconds:
- *   0–4s   running 1
+ *   0–4s   running 2
  *   4–8s   running 1 + attention 1
- *   8–12s  running 1
- *   12–22s running 0 + completion (10s hold)
- *   22–26s idle
+ *   8–13s  running 1 + completion (10s hold)
+ *   13–18s running 0 + completion
+ *   18–26s idle
  */
 import { createServer } from 'node:http'
 import { mkdir, writeFile, unlink } from 'node:fs/promises'
@@ -90,11 +90,27 @@ function authorized(req) {
   return req.headers.authorization === `Bearer ${token}`
 }
 
+class MockError extends Error {
+  constructor(status, message) {
+    super(message)
+    this.status = status
+  }
+}
+
 async function body(req) {
   const chunks = []
-  for await (const chunk of req) chunks.push(chunk)
+  let size = 0
+  for await (const chunk of req) {
+    size += chunk.length
+    if (size > 8 * 1024) throw new MockError(413, 'body-too-large')
+    chunks.push(chunk)
+  }
   if (chunks.length === 0) return {}
-  return JSON.parse(Buffer.concat(chunks).toString('utf8'))
+  try {
+    return JSON.parse(Buffer.concat(chunks).toString('utf8'))
+  } catch {
+    throw new MockError(400, 'malformed-json')
+  }
 }
 
 function json(res, status, value) {
@@ -107,11 +123,25 @@ function json(res, status, value) {
   res.end(text)
 }
 
+const routes = new Map([
+  ['/v1/hello', 'POST'],
+  ['/v1/state', 'GET'],
+  ['/v1/goodbye', 'POST'],
+  ['/v1/commands/ack', 'POST'],
+  ['/v1/health', 'GET'],
+])
+
 const server = createServer(async (req, res) => {
   try {
     if (!authorized(req)) return json(res, 401, { error: 'unauthorized' })
     const path = new URL(req.url ?? '/', 'http://127.0.0.1').pathname
-    if (path === '/v1/hello' && req.method === 'POST') {
+    const method = routes.get(path)
+    if (method === undefined) return json(res, 404, { error: 'not-found' })
+    if (req.method !== method) {
+      res.setHeader('Allow', method)
+      return json(res, 405, { error: 'method-not-allowed' })
+    }
+    if (path === '/v1/hello') {
       const input = await body(req)
       if (input.protocol !== 1 || typeof input.clientId !== 'string') {
         return json(res, 400, { error: 'bad-hello' })
@@ -124,7 +154,7 @@ const server = createServer(async (req, res) => {
         commands: [...commands.values()],
       })
     }
-    if (path === '/v1/state' && req.method === 'GET') {
+    if (path === '/v1/state') {
       const clientId = req.headers['x-dsh-wakelamp-client']
       if (typeof clientId === 'string' && clients.has(clientId)) {
         clients.get(clientId).lastSeen = Date.now()
@@ -137,31 +167,36 @@ const server = createServer(async (req, res) => {
         commands: [...commands.values()],
       })
     }
-    if (path === '/v1/goodbye' && req.method === 'POST') {
+    if (path === '/v1/goodbye') {
       const input = await body(req)
       if (typeof input.clientId === 'string') clients.delete(input.clientId)
       res.writeHead(204, { 'Cache-Control': 'no-store' })
       res.end()
       return
     }
-    if (path === '/v1/commands/ack' && req.method === 'POST') {
+    if (path === '/v1/commands/ack') {
       const input = await body(req)
       commands.delete(input.commandId)
       return json(res, 200, { acknowledged: true })
     }
-    if (path === '/v1/health' && req.method === 'GET') {
-      return json(res, 200, {
-        protocol: 1,
-        pid: process.pid,
-        uptimeMs: Date.now() - startedAt,
-        clients: [...clients.entries()],
-        install: { state: 'mock', detail: 'mock bridge' },
-        launch: { userClosed: false },
-      })
-    }
-    return json(res, 404, { error: 'not-found' })
+    return json(res, 200, {
+      protocol: 1,
+      pid: process.pid,
+      uptimeMs: Date.now() - startedAt,
+      bridge: { bridgeFile, port: server.address()?.port ?? port },
+      clients: [...clients.entries()].map(([clientId, client]) => ({
+        clientId,
+        lastSeen: client.lastSeen,
+      })),
+      install: { state: 'mock', detail: 'mock bridge' },
+      launch: { userClosed: false },
+    })
   } catch (error) {
-    return json(res, 500, { error: 'mock-failure', detail: String(error) })
+    const status = error instanceof MockError ? error.status : 500
+    return json(res, status, {
+      error: status === 500 ? 'mock-failure' : error.message,
+      ...(status === 500 ? { detail: String(error) } : {}),
+    })
   }
 })
 

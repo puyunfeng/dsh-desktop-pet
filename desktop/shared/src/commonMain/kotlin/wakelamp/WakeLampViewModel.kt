@@ -12,6 +12,7 @@ import wakelamp.bridge.FileBridgeDiscovery
 import wakelamp.bridge.HttpWakeLampBridge
 import wakelamp.bridge.appVersion
 import wakelamp.bridge.createDesktopHttpClient
+import wakelamp.bridge.currentProcessId
 import wakelamp.bridge.newClientId
 import wakelamp.bridge.platformName
 import wakelamp.settings.createWakeLampPreferences
@@ -33,6 +34,7 @@ class WakeLampViewModel : ViewModel() {
             clientId = newClientId(),
             appVersion = appVersion(),
             platform = platformName(),
+            pid = currentProcessId(),
         ),
     )
 

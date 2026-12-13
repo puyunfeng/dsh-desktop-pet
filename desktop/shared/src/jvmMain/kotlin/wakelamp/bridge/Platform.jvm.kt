@@ -39,4 +39,6 @@ internal actual fun platformName(): String {
     }
 }
 
-internal actual fun appVersion(): String = System.getenv("DSH_WAKELAMP_APP_VERSION") ?: "dev"
+internal actual fun appVersion(): String = System.getenv("DSH_WAKELAMP_APP_VERSION") ?: "1.3.4"
+
+internal actual fun currentProcessId(): Int? = ProcessHandle.current().pid().toInt()

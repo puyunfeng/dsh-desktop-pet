@@ -28,7 +28,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Msi)
             packageName = "DSH Wake Lamp"
-            packageVersion = "1.0.0"
+            packageVersion = "1.3.4"
             description = "Wake Lamp desktop overlays"
             vendor = "local"
         }

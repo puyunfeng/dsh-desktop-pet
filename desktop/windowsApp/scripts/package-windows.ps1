@@ -4,7 +4,7 @@ $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $AppRoot = Resolve-Path (Join-Path $ScriptDir "..")
 $DesktopRoot = Resolve-Path (Join-Path $AppRoot "..")
 $WorkspaceRoot = Resolve-Path (Join-Path $DesktopRoot "..")
-$Version = if ($env:DSH_WAKELAMP_VERSION) { $env:DSH_WAKELAMP_VERSION } else { "1.1.0" }
+$Version = if ($env:DSH_WAKELAMP_VERSION) { $env:DSH_WAKELAMP_VERSION } else { "1.3.4" }
 
 $env:GRADLE_USER_HOME = if ($env:GRADLE_USER_HOME) { $env:GRADLE_USER_HOME } else { Join-Path $WorkspaceRoot ".gradle-home" }
 Push-Location $DesktopRoot

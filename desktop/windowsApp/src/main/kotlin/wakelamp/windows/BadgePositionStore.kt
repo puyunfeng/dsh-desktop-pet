@@ -17,11 +17,10 @@ internal class BadgePositionStore {
         base.resolve("desktop").resolve("badge-position.txt")
     }
 
+    fun exists(): Boolean = runCatching { Files.isRegularFile(file) }.getOrDefault(false)
+
     fun load(): Point {
-        val bounds = GraphicsEnvironment.getLocalGraphicsEnvironment()
-            .defaultScreenDevice
-            .defaultConfiguration
-            .bounds
+        val bounds = GraphicsEnvironment.getLocalGraphicsEnvironment().maximumWindowBounds
         val fallbackX = bounds.x + bounds.width - 84
         val fallbackY = bounds.y + bounds.height - 100
         val values = runCatching {

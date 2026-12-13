@@ -21,7 +21,7 @@
 通信不因“启动/安装”而退化：
 
 - 桌面程序 → 插件：`hello`、状态轮询（兼心跳）、`goodbye`、命令确认；
-- 插件 → 桌面程序：状态快照、`commands`（v1 实现 `reconnect`）、安装/启动状态诊断。
+- 插件 → 桌面程序：状态快照、`commands`（布局/尺寸/显隐/队列/闪烁/标题/重连等）、安装/启动状态诊断。
 
 ## 2. 已核实事实
 
@@ -84,7 +84,7 @@ DSH Host
 ```
 
 - `0700` 目录、`0600` 文件、tmp+rename 原子写；每 10s 刷新 `updatedAt`；正常卸载删除自己的文件。
-- token 每次插件进程启动重新生成。
+- token 每次插件加载重新生成。
 
 ### 4.2 端点
 
@@ -195,7 +195,7 @@ plugin/
 ```
 
 - local 默认：读 `~/.dsh/dsh-wakelamp/dist/manifest.json`，校验 SHA-256，解压到 staging，原子 rename 到 `~/.dsh/dsh-wakelamp/app/<version>`。
-- remote 可选：HTTPS manifest + tar.gz，校验 SHA-256、大小上限、重试；默认关闭。
+- remote 可选：HTTPS manifest + tar.gz，校验 SHA-256、大小上限；默认关闭（v1 不做下载自动重试，失败后由下一次启动/介入重试）。
 - 系统 `tar`，参数数组、不过 shell；解压前拒绝绝对路径/`..`。
 - macOS 安装后 best effort 清除 quarantine。
 - 锁文件防并发；失败清理 staging；状态暴露到 `/v1/health`。
@@ -205,7 +205,7 @@ plugin/
 
 - 插件加载后 `ensureRunning("startup")`：已有在线客户端 → 不重复；无安装 → 安装；然后 detached 启动。
 - macOS `spawn("open", ["-a", appPath])`；Windows `spawn(exe, [], { detached:true, stdio:"ignore" })`。
-- `goodbye` 或心跳超时 → `userClosed=true`；空闲期不拉起；下一次 attention 0→>0 → 拉起一次。
+- `goodbye` → `userClosed=true`；空闲期不拉起；下一次 attention 0→>0 → 拉起一次。心跳超时只把客户端视为离线（v1 不主动置 `userClosed`）。
 - 冷却 + 每小时次数上限，避免崩溃循环。
 - 单实例：macOS `NSRunningApplication` 按 bundle id；Windows 锁文件。
 - 插件卸载不杀桌面程序。
@@ -213,9 +213,9 @@ plugin/
 ### 5.6 插件测试
 
 - projection：turn 生命周期、子代理排除、审批配对、双来源去重、turn-end 清理、bootstrap、重复 seq、`remainingMs`、attention 迁移。
-- server：401/200/404/405、hello/goodbye/ack、心跳、health、端口回退、发现文件清理。
-- install：local/remote、sha 失败、超限、路径穿越、原子安装、重试。
-- launch：fake 可执行、冷却、userClosed 抑制、attention 重启、单实例。
+- server：401/200/404/405、400/413、hello/goodbye/ack、health、发现文件清理；端口回退与心跳超时目前仅手工验证。
+- install：local/remote、sha 失败、路径穿越、原子安装；归档超限与下载重试未自动化。
+- launch：fake 可执行、冷却（含失败尝试）、userClosed 抑制、attention 重启；进程级单实例未自动化。
 
 ## 6. Web 控制台
 
@@ -225,7 +225,7 @@ plugin/
 - 设置：横/竖排列、自定义 10–160 px 尺寸、边框/悬浮队列独立开关、队列位置与显示模式、边框毛玻璃透明度、球内序号/头顶标题、黄/红/绿闪烁；通过 `/v1/state` 命令队列下发给桌面程序；
 - 测试：空闲/运行 1/运行 2/介入/完成/混合/清除，只覆盖快照；
 - 闪烁：黄/红/绿分别开关，呼吸式透明度动画，设置持久化；绿色毛玻璃随鼠标移动消失。
-- 队列位置：悬浮可拖动 / 状态栏中间（macOS 顶部居中、Windows 任务栏上方居中），切换回悬浮时恢复右下角。
+- 队列位置：悬浮可拖动 / 状态栏中间（macOS 顶部居中、Windows 屏幕顶部居中），切换回悬浮时恢复右下角。
 - 管理 API 使用页面内嵌的每进程 token；
 - client 半部新增后需重启 DSH 一次加载客户端模块图。
 

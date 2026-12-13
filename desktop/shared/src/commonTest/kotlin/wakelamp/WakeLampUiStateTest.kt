@@ -5,6 +5,7 @@ import wakelamp.state.WakeLampUiState
 import wakelamp.state.QueueVisibility
 import wakelamp.state.TaskLamp
 import wakelamp.state.WidgetLayout
+import wakelamp.state.WidgetSize
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -18,6 +19,13 @@ class WakeLampUiStateTest {
         assertFalse(state.showIndex)
         assertFalse(state.showTaskTitle)
         assertEquals("10 px", state.sizeLabel)
+    }
+
+    @Test
+    fun sizeLabelShowsPresetNameOnlyAtPresetSize() {
+        assertEquals("中号", WakeLampUiState(customDotSizePx = 58, widgetSize = WidgetSize.Medium).sizeLabel)
+        assertEquals("小号", WakeLampUiState(customDotSizePx = 44, widgetSize = WidgetSize.Small).sizeLabel)
+        assertEquals("96 px", WakeLampUiState(customDotSizePx = 96, widgetSize = WidgetSize.Medium).sizeLabel)
     }
 
     @Test

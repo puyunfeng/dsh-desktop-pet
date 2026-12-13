@@ -12,6 +12,8 @@ internal expect fun platformName(): String
 
 internal expect fun appVersion(): String
 
+internal expect fun currentProcessId(): Int?
+
 internal fun newClientId(): String {
     val suffix = buildString {
         repeat(8) {
